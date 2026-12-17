@@ -1,6 +1,35 @@
 # Results
 
-Every figure here comes from a run of this repository's benchmark with a published VajraDB release, and can be repeated with the settings given: the run's link has its whole output. Figures are taken from outside, as any user could: wall time, the server's resident memory (`VmRSS`), the data directory's size (`du`), the HTTP API and the server's documented `/metrics`. Newest runs first.
+Every figure here comes from a run of this repository's benchmark with a published VajraDB release, and can be repeated with the settings given: the run's link, or the output kept in `results/`, has its whole output. Figures are taken from outside, as any user could: wall time, the server's resident memory (`VmRSS`), the data directory's size (`du`), the HTTP API and the server's documented `/metrics`. Newest runs first.
+
+## 0.7.2, the plant profile over a week of 10^6 tags, 2026-12-17
+
+Release [v0.7.2](https://github.com/vajradb/vajradb/releases/tag/v0.7.2), the `x86_64-unknown-linux-gnu` archive; this repository at `5980d9a`; one machine, Intel Core Ultra 9 275HX (24 cores), 64 GB, Fedora 45, the data directory on tmpfs (in memory, so disk speed plays no part). The plant profile (SPEC.md), seed 1, a week of it: 1,008 windows of 600 s written through a running server, one a seal, the server's `--seal-every` shortened to 15 s; then a year of one one-second tag loaded beside it, the queries each asked 5 times, and the answers checked. Run with `plant/run.sh`, its whole output in [results/0.7.2-plant-1e6-week.txt](results/0.7.2-plant-1e6-week.txt):
+
+```sh
+VAJRADB_BIN=<the release's directory> TAGS=1000000 HISTORY=0 TAIL=1008 SEAL_EVERY=15 LAST_DAY=10000 plant/run.sh
+```
+
+| | 10^6, a week |
+|---|---|
+| Defining the tags (`settings --dir`) | 9.6 s |
+| Writing through the server | 7.5 M readings/s (3.2 s a window), 2.2 cores |
+| Windows that waited past their interval for a seal | 4 of 1,008, the longest 18 s more |
+| Server memory while writing, mean / peak | 2,161 / 4,487 MB |
+| Seals, mean / longest (`vajradb_seal_duration_seconds`) | 6.2 / 8.1 s, none longer than the interval |
+| Write latency, median / 99th percentile / worst | 1.0 / 36 / 400 ms |
+| … of those sent while a seal ran | 1.0 / 225 / 400 ms |
+| Data directory after the week | 8.86 GB, 0.37 bytes a reading |
+| Opening: to listening, memory then | 2.5 s, 163 MB |
+| `/browse`, the root / a unit | 0.5 / 0.3 ms |
+| `/tags?search=`, 1 tag in 10^4 / none | 1.9 / 0.2 ms |
+| `/recorded` / `/interpolated`, tag 0's 1,008 windows | 5.0 / 4.2 ms |
+| `/wide`, 100 tags | 456 ms |
+| A year of a one-second tag: `/plot` / `/time-weighted` / `/stats` | 33 / 0.7 / 34 ms |
+| Memory after the queries | 324 MB |
+| Readings checked, outside their bound | 58.8 M, 0 |
+
+Server memory over the week, in its steps of 64 windows (MB; peak so far in brackets): 1,334 (3,028), 1,501 (3,254), 1,526 (3,306), 1,516 (3,458), 1,675 (3,521), 1,698 (3,532), 1,816 (3,532), 1,899 (3,647), 1,359 (3,940), 1,360 (3,940), 1,482 (4,006), 1,744 (4,304), 2,427 (4,304), 3,114 (4,423), 2,609 (4,487), 2,878 (4,487). The checks: 1,000 tags over the whole week and 10,000 over its last day.
 
 ## 0.7.1, the plant profile over 64 seals, 2026-12-17
 
