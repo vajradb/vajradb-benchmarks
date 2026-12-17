@@ -2,6 +2,8 @@
 
 Benchmarks of [VajraDB](https://github.com/vajradb/vajradb), the industrial time-series historian, that anyone can repeat and check: the readings, the steps to load them and the checks of the answers are here, and the heavy work is done by released VajraDB binaries.
 
+[RESULTS.md](RESULTS.md) has the figures of every run published so far, each with the settings to repeat it.
+
 ## The plant profile
 
 [`plant/SPEC.md`](plant/SPEC.md) defines the readings of a plant's historian at the rates a production server of a million tags reported: 0.04 readings a tag a second on average, bursts of 0.3, a level, a slow wave and noise per tag, one tag in five lossless and the rest bounded as `vajradb-cli suggest` proposes. Every reading follows from a seed by integer arithmetic, so any machine produces the same ones, and nothing needs downloading. `plant` is that definition as a small Rust program with no dependencies:
