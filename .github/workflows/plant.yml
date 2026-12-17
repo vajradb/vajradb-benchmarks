@@ -1,5 +1,5 @@
 name: plant
-run-name: plant ${{ inputs.tags }} tags, ${{ inputs.history }} + ${{ inputs.tail }} windows, ${{ inputs.release }}
+run-name: plant ${{ inputs.tags }} tags (${{ inputs.profile }}), ${{ inputs.history }} + ${{ inputs.tail }} windows, ${{ inputs.release }}, ${{ inputs.runner }}${{ inputs.memory && format(' capped at {0}', inputs.memory) || '' }}
 on:
   workflow_dispatch:
     inputs:
@@ -9,20 +9,47 @@ on:
       tags:
         description: Tags
         default: "100000"
+      profile:
+        description: Readings (SPEC.md, Profiles)
+        type: choice
+        options: [plant, one]
+        default: plant
+      define:
+        description: Define the tags with settings --dir or through a server
+        type: choice
+        options: [dir, server]
+        default: dir
       history:
         description: Windows of 600 s loaded offline
         default: "135"
       tail:
-        description: Windows written through the server after them
+        description: Windows written through the server after them (64, or 1008 for a week)
         default: "27"
+      seal_every:
+        description: If set, the server's --seal-every in seconds, the tail fed a window per seal
+        default: ""
+      year:
+        description: Windows of a one-second tag loaded offline for /plot, /time-weighted, /stats
+        default: "52560"
       sample:
         description: Tags checked over the whole history
         default: "1000"
+      last_day:
+        description: Tags checked over the last day (empty for every tag)
+        default: ""
+      runner:
+        description: Runner
+        type: choice
+        options: [ubuntu-24.04, ubuntu-24.04-arm]
+        default: ubuntu-24.04
+      memory:
+        description: If set, run in a container capped at this much memory and swap (docker --memory, 8g say)
+        default: ""
 permissions:
   contents: read
 jobs:
   plant:
-    runs-on: ubuntu-24.04
+    runs-on: ${{ inputs.runner }}
     timeout-minutes: 360
     steps:
       - uses: actions/checkout@v4
@@ -31,10 +58,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           RELEASE: ${{ inputs.release }}
         run: |
-          gh release download "$RELEASE" -R vajradb/vajradb -p "vajradb-*-x86_64-unknown-linux-gnu.tar.gz*"
+          gh release download "$RELEASE" -R vajradb/vajradb -p "vajradb-*-$(uname -m)-unknown-linux-gnu.tar.gz*"
           sha256sum -c vajradb-*.sha256
-          tar xzf vajradb-*-x86_64-unknown-linux-gnu.tar.gz
-          echo "VAJRADB_BIN=$(echo "$PWD"/vajradb-*-x86_64-unknown-linux-gnu)" >> "$GITHUB_ENV"
+          tar xzf vajradb-*-unknown-linux-gnu.tar.gz
+          echo "VAJRADB_BIN=$(echo "$PWD"/vajradb-*-unknown-linux-gnu)" >> "$GITHUB_ENV"
       - name: Machine
         run: |
           nproc
@@ -44,19 +71,39 @@ jobs:
       - name: Run
         env:
           TAGS: ${{ inputs.tags }}
+          PROFILE: ${{ inputs.profile }}
+          DEFINE: ${{ inputs.define }}
           HISTORY: ${{ inputs.history }}
           TAIL: ${{ inputs.tail }}
+          SEAL_EVERY: ${{ inputs.seal_every }}
+          YEAR: ${{ inputs.year }}
           SAMPLE: ${{ inputs.sample }}
+          LAST_DAY: ${{ inputs.last_day }}
+          MEMORY: ${{ inputs.memory }}
           WORK: ${{ runner.temp }}/plant
-        run: plant/run.sh 2>&1 | tee plant.log; exit "${PIPESTATUS[0]}"
+        run: |
+          [ -n "$LAST_DAY" ] || unset LAST_DAY
+          [ -n "$SEAL_EVERY" ] || unset SEAL_EVERY
+          if [ -z "$MEMORY" ]; then
+            plant/run.sh 2>&1 | tee plant.log; exit "${PIPESTATUS[0]}"
+          fi
+          # The whole run, server, generators and checkers, in a container with no more
+          # memory and swap than MEMORY (the Rust image, to build plant in it).
+          docker run --rm --memory "$MEMORY" --memory-swap "$MEMORY" \
+            -v "$PWD:$PWD" -v "$RUNNER_TEMP:$RUNNER_TEMP" -w "$PWD" \
+            -e VAJRADB_BIN -e WORK -e TAGS -e PROFILE -e DEFINE -e HISTORY -e TAIL -e SEAL_EVERY \
+            -e YEAR -e SAMPLE -e LAST_DAY rust:1 plant/run.sh 2>&1 | tee plant.log
+          exit "${PIPESTATUS[0]}"
       - name: Summary
         if: always()
         env:
           TAGS: ${{ inputs.tags }}
           RELEASE: ${{ inputs.release }}
+          RUNNER: ${{ inputs.runner }}
+          MEMORY: ${{ inputs.memory }}
         run: |
           {
-            echo "## plant: $TAGS tags, $RELEASE"
+            echo "## plant: $TAGS tags, $RELEASE, $RUNNER${MEMORY:+, capped at $MEMORY}"
             echo
             echo '```'
             grep -vE '^(plant/|[0-9]+ tags. settings)' plant.log || true

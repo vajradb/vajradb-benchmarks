@@ -9,7 +9,13 @@
 //! plant settings [--tags N] --dev D --step S
 //! plant check    [--seed S] [--tags N] [--from W] [--to W] [--origin MS] [--sample K]
 //!                [--part K/M] --dev D [--server http://HOST:PORT] [--token-file F]
+//! plant get      [--server ...] PATH            (the body of GET PATH)
+//! plant time     [--server ...] [--runs N] PATH...   (each GET's median and worst, in ms)
+//! plant probe    [--server ...] --tag T [--every MS] (a reading of T every MS until stopped,
+//!                                                each line the time sent and the answer's ms)
 //! ```
+//!
+//! Every command takes `--profile plant|one|second` (SPEC.md, Profiles; default plant).
 
 use std::collections::HashMap;
 use std::io::{BufWriter, Read, Write};
@@ -34,25 +40,46 @@ fn key(seed: u64, i: u64) -> u64 {
     mix(mix(seed) ^ i)
 }
 
+/// The readings' profile (SPEC.md, Profiles).
+#[derive(Clone, Copy, PartialEq)]
+enum Profile {
+    /// The plant profile: 24 readings a tag a window on average, bursts of 180.
+    Plant,
+    /// One reading a tag a window.
+    One,
+    /// A reading a tag a second, tags named `second/...`.
+    Second,
+}
+
 /// Tag `i`'s name: 100 tags to a unit, 100 units to an area.
-fn name(i: u64) -> String {
+fn name(i: u64, p: Profile) -> String {
     format!(
-        "plant/a{:03}/u{:02}/t{:02}",
+        "{}/a{:03}/u{:02}/t{:02}",
+        if p == Profile::Second {
+            "second"
+        } else {
+            "plant"
+        },
         i / 10_000,
         i / 100 % 100,
         i % 100
     )
 }
 
-/// Whether tag `i` is lossless: one in five.
-fn lossless(i: u64) -> bool {
-    i % 5 == 4
+/// Whether tag `i` is lossless: one in five, in the plant profile.
+fn lossless(i: u64, p: Profile) -> bool {
+    p == Profile::Plant && i % 5 == 4
 }
 
 /// Tag `i`'s readings in window `r`, as (time since the origin in ms, value in hundredths).
-fn window(seed: u64, i: u64, r: u64) -> impl Iterator<Item = (u64, i64)> {
+fn window(seed: u64, i: u64, r: u64, p: Profile) -> impl Iterator<Item = (u64, i64)> {
     let k = key(seed, i);
-    let count = if (i + r).is_multiple_of(BURST_EVERY) { 180 } else { 18 };
+    let count = match p {
+        Profile::Plant if (i + r).is_multiple_of(BURST_EVERY) => 180,
+        Profile::Plant => 18,
+        Profile::One => 1,
+        Profile::Second => 600,
+    };
     let period = WINDOW / count;
     let phase = k % period;
     (0..count).map(move |n| {
@@ -84,14 +111,19 @@ fn decimal(out: &mut impl Write, v: i64) -> std::io::Result<()> {
 struct Args(HashMap<String, String>);
 
 impl Args {
-    fn parse(args: impl Iterator<Item = String>) -> Result<Args, String> {
-        let mut map = HashMap::new();
+    /// Options as `--name value`, and the other arguments (paths) apart.
+    fn parse(args: impl Iterator<Item = String>) -> Result<(Args, Vec<String>), String> {
+        let (mut map, mut paths) = (HashMap::new(), vec![]);
         let mut args = args;
         while let Some(a) = args.next() {
+            if !a.starts_with("--") {
+                paths.push(a);
+                continue;
+            }
             let v = args.next().ok_or(format!("{a} needs a value"))?;
             map.insert(a, v);
         }
-        Ok(Args(map))
+        Ok((Args(map), paths))
     }
 
     fn num<T: std::str::FromStr>(&self, name: &str, default: T) -> Result<T, String> {
@@ -106,11 +138,17 @@ fn main() -> ExitCode {
     let mut args = std::env::args().skip(1);
     let command = args.next().unwrap_or_default();
     let run = || -> Result<(), String> {
-        let a = Args::parse(args)?;
+        let (a, paths) = Args::parse(args)?;
         let seed = a.num("--seed", 1u64)?;
         let tags = a.num("--tags", 1000u64)?;
         let (from, to) = (a.num("--from", 0u64)?, a.num("--to", 144u64)?);
         let origin = a.num("--origin", 0i64)?;
+        let profile = match a.0.get("--profile").map_or("plant", |s| s) {
+            "plant" => Profile::Plant,
+            "one" => Profile::One,
+            "second" => Profile::Second,
+            p => return Err(format!("--profile: plant, one or second, not {p}")),
+        };
         let (part, parts) = match a.0.get("--part") {
             None => (0, 1),
             Some(p) => p
@@ -124,12 +162,13 @@ fn main() -> ExitCode {
         match command.as_str() {
             "readings" => {
                 let chunk = a.num("--chunk", 144u64)?.max(1);
-                readings(out, seed, tags, from, to, origin, chunk, part, parts).map_err(io)
+                let w = Windows { seed, from, to, origin, profile };
+                readings(out, &w, tags, chunk, part, parts).map_err(io)
             }
             "series" => {
                 let i = a.num("--tag", 0u64)?;
                 let mut out = BufWriter::new(out);
-                for (u, v) in (from..to).flat_map(|r| window(seed, i, r)) {
+                for (u, v) in (from..to).flat_map(|r| window(seed, i, r, profile)) {
                     write!(out, "{},", origin + u as i64).map_err(io)?;
                     decimal(&mut out, v).map_err(io)?;
                     writeln!(out).map_err(io)?;
@@ -144,8 +183,8 @@ fn main() -> ExitCode {
                 }
                 let mut out = BufWriter::new(out);
                 for i in 0..tags {
-                    let n = name(i);
-                    let line = match lossless(i) {
+                    let n = name(i, profile);
+                    let line = match lossless(i, profile) {
                         true => format!(r#"{{"tag":"{n}","codec":"lossless","dev":0,"step":0}}"#),
                         false => format!(
                             r#"{{"tag":"{n}","codec":"swinging_door","dev":{dev},"step":{step}}}"#
@@ -156,29 +195,66 @@ fn main() -> ExitCode {
                 out.flush().map_err(io)
             }
             "check" => {
-                let server = a.0.get("--server").map_or("http://127.0.0.1:8650", |s| s);
-                let host = server
-                    .strip_prefix("http://")
-                    .ok_or("--server: http:// only (put a TLS proxy in front for https)")?;
-                let token = match a.0.get("--token-file") {
-                    None => std::env::var("VAJRADB_TOKEN").ok(),
-                    Some(f) => Some(std::fs::read_to_string(f).map_err(|e| format!("{f}: {e}"))?),
-                };
                 let dev = a.num("--dev", f64::NAN)?;
                 if dev.is_nan() {
                     return Err("check needs --dev, the bound the bounded tags were given".into());
                 }
                 let check = Check {
-                    host: host.trim_end_matches('/').to_string(),
-                    token: token.map(|t| t.trim().to_string()),
+                    http: Http::new(&a)?,
                     seed,
                     origin,
+                    profile,
                     dev,
                 };
                 let sample = a.num("--sample", tags)?.clamp(1, tags);
                 check.run(tags, sample, from, to, part, parts)
             }
-            _ => Err("usage: plant readings|series|settings|check [options] (see SPEC.md)".into()),
+            "get" => {
+                let path = paths.first().ok_or("get needs a PATH")?;
+                let body = Http::new(&a)?.request("GET", path, "")?;
+                print!("{body}");
+                Ok(())
+            }
+            "time" => {
+                let http = Http::new(&a)?;
+                let runs = a.num("--runs", 5usize)?.max(1);
+                for path in &paths {
+                    let mut ms = vec![];
+                    for _ in 0..runs {
+                        let started = std::time::Instant::now();
+                        http.request("GET", path, "")?;
+                        ms.push(started.elapsed().as_secs_f64() * 1000.0);
+                    }
+                    ms.sort_by(f64::total_cmp);
+                    println!("{path} {:.2} {:.2}", ms[(runs - 1) / 2], ms[runs - 1]);
+                }
+                Ok(())
+            }
+            "probe" => {
+                let http = Http::new(&a)?;
+                let tag = a.0.get("--tag").ok_or("probe needs --tag")?;
+                let every = std::time::Duration::from_millis(a.num("--every", 100u64)?);
+                let mut out = std::io::stdout().lock();
+                loop {
+                    let started = std::time::Instant::now();
+                    let now = std::time::SystemTime::now()
+                        .duration_since(std::time::UNIX_EPOCH)
+                        .map_err(|e| e.to_string())?;
+                    let body = format!(r#"[{{"tag":"{tag}","t":{},"v":0}}]"#, now.as_millis());
+                    // A server that stops ends the probe.
+                    if http.request("POST", "/points", &body).is_err() {
+                        return Ok(());
+                    }
+                    let ms = started.elapsed().as_secs_f64() * 1000.0;
+                    writeln!(out, "{:.3} {ms:.2}", now.as_secs_f64()).map_err(io)?;
+                    out.flush().map_err(io)?;
+                    std::thread::sleep(every.saturating_sub(started.elapsed()));
+                }
+            }
+            _ => Err(
+                "usage: plant readings|series|settings|check|get|time|probe [options] (see SPEC.md)"
+                    .into(),
+            ),
         }
     };
     match run() {
@@ -191,29 +267,35 @@ fn main() -> ExitCode {
     }
 }
 
-/// The readings of tags `part` mod `parts` in windows `from..to`, as CSV in `vajradb-cli
-/// export`'s format: `chunk` windows at a time, and in each, tag after tag, each tag's
-/// readings in time order.
-#[allow(clippy::too_many_arguments)]
-fn readings(
-    out: impl Write,
+/// Which readings: the seed, windows `from..to`, the origin and the profile.
+struct Windows {
     seed: u64,
-    tags: u64,
     from: u64,
     to: u64,
     origin: i64,
+    profile: Profile,
+}
+
+/// The readings of tags `part` mod `parts` in `w`'s windows, as CSV in `vajradb-cli
+/// export`'s format: `chunk` windows at a time, and in each, tag after tag, each tag's
+/// readings in time order.
+fn readings(
+    out: impl Write,
+    w: &Windows,
+    tags: u64,
     chunk: u64,
     part: u64,
     parts: u64,
 ) -> std::io::Result<()> {
     let mut out = BufWriter::with_capacity(1 << 20, out);
     writeln!(out, "tag,t_ms,value,quality")?;
-    let mut start = from;
-    while start < to {
-        let end = (start + chunk).min(to);
+    let (seed, origin, profile) = (w.seed, w.origin, w.profile);
+    let mut start = w.from;
+    while start < w.to {
+        let end = (start + chunk).min(w.to);
         for i in (part..tags).step_by(parts as usize) {
-            let n = name(i);
-            for (u, v) in (start..end).flat_map(|r| window(seed, i, r)) {
+            let n = name(i, profile);
+            for (u, v) in (start..end).flat_map(|r| window(seed, i, r, profile)) {
                 write!(out, "{n},{},", origin + u as i64)?;
                 decimal(&mut out, v)?;
                 out.write_all(b",0\n")?;
@@ -226,10 +308,10 @@ fn readings(
 
 /// Compares regenerated readings with what a server answers.
 struct Check {
-    host: String,
-    token: Option<String>,
+    http: Http,
     seed: u64,
     origin: i64,
+    profile: Profile,
     /// The bounded tags' `dev`.
     dev: f64,
 }
@@ -263,13 +345,17 @@ impl Check {
             // Spread evenly, and through the five kinds of tag (one in five lossless).
             let i = s * tags / sample + (s % 5).min((tags / sample).saturating_sub(1));
             checked += 1;
-            let dev = if lossless(i) { 0.0 } else { self.dev };
+            let dev = if lossless(i, self.profile) {
+                0.0
+            } else {
+                self.dev
+            };
             let t = self.tag(i, dev, from, to)?;
             if t.outside > 0 {
                 bad_tags += 1;
                 println!(
                     "{}: {} of {} readings outside dev {dev} (worst error {})",
-                    name(i),
+                    name(i, self.profile),
                     t.outside,
                     t.readings,
                     t.worst
@@ -297,7 +383,7 @@ impl Check {
     /// as the user guide says: linearly.
     fn tag(&self, i: u64, dev: f64, from: u64, to: u64) -> Result<Tally, String> {
         let mut readings = vec![];
-        for (u, v) in (from..to).flat_map(|r| window(self.seed, i, r)) {
+        for (u, v) in (from..to).flat_map(|r| window(self.seed, i, r, self.profile)) {
             readings.push((self.origin + u as i64, v));
         }
         let mut t = Tally {
@@ -328,7 +414,7 @@ impl Check {
             }
             let got = match (stored.get(j), stored.get(j + 1)) {
                 (Some(a), _) if a.0 == at => Some(a.1),
-                (Some(a), Some(b)) if a.0 < at && at < b.0 && !lossless(i) => {
+                (Some(a), Some(b)) if a.0 < at && at < b.0 && !lossless(i, self.profile) => {
                     Some(a.1 + (b.1 - a.1) * (at - a.0) as f64 / (b.0 - a.0) as f64)
                 }
                 _ => None,
@@ -347,11 +433,13 @@ impl Check {
     /// Tag `i`'s stored points from `start` to `end`, in pages.
     fn recorded(&self, i: u64, start: i64, end: i64) -> Result<Vec<(i64, f64)>, String> {
         let (mut points, mut at) = (vec![], Some(start));
-        let tag = encode(&name(i));
+        let tag = encode(&name(i, self.profile));
         while let Some(s) = at {
-            let body = self.get(&format!(
-                "/recorded?tag={tag}&start={s}&end={end}&limit=100000"
-            ))?;
+            let body = self.http.request(
+                "GET",
+                &format!("/recorded?tag={tag}&start={s}&end={end}&limit=100000"),
+                "",
+            )?;
             let list = body
                 .split_once("\"points\":[")
                 .ok_or(format!(
@@ -362,17 +450,42 @@ impl Check {
             let (list, rest) = list.split_once(']').unwrap_or((list, ""));
             for p in list.split('}').filter(|p| p.contains('"')) {
                 let t = number(p, "t").ok_or(format!("a point without t: {p}"))?;
-                let v =
-                    number(p, "v").ok_or(format!("{}: a point without a value at {t}", name(i)))?;
+                let v = number(p, "v").ok_or(format!(
+                    "{}: a point without a value at {t}",
+                    name(i, self.profile)
+                ))?;
                 points.push((t as i64, v));
             }
             at = number(rest, "next").map(|n| n as i64);
         }
         Ok(points)
     }
+}
 
-    /// The body of `GET path`, an error unless it answers 200.
-    fn get(&self, path: &str) -> Result<String, String> {
+/// A server's HTTP API, plain HTTP, with a token if one is given.
+struct Http {
+    host: String,
+    token: Option<String>,
+}
+
+impl Http {
+    fn new(a: &Args) -> Result<Http, String> {
+        let server = a.0.get("--server").map_or("http://127.0.0.1:8650", |s| s);
+        let host = server
+            .strip_prefix("http://")
+            .ok_or("--server: http:// only (put a TLS proxy in front for https)")?;
+        let token = match a.0.get("--token-file") {
+            None => std::env::var("VAJRADB_TOKEN").ok(),
+            Some(f) => Some(std::fs::read_to_string(f).map_err(|e| format!("{f}: {e}"))?),
+        };
+        Ok(Http {
+            host: host.trim_end_matches('/').to_string(),
+            token: token.map(|t| t.trim().to_string()),
+        })
+    }
+
+    /// The body of `METHOD path` (with `body` as JSON), an error unless it answers 2xx.
+    fn request(&self, method: &str, path: &str, body: &str) -> Result<String, String> {
         let mut s = TcpStream::connect(&self.host).map_err(|e| format!("{}: {e}", self.host))?;
         let auth = match &self.token {
             Some(t) => format!("Authorization: Bearer {t}\r\n"),
@@ -381,16 +494,18 @@ impl Check {
         let host = self.host.replace("127.0.0.1", "localhost");
         write!(
             s,
-            "GET {path} HTTP/1.1\r\nHost: {host}\r\n{auth}Connection: close\r\n\r\n"
+            "{method} {path} HTTP/1.1\r\nHost: {host}\r\n{auth}Content-Type: application/json\r\n\
+             Content-Length: {}\r\nConnection: close\r\n\r\n{body}",
+            body.len()
         )
         .map_err(|e| e.to_string())?;
         let mut raw = vec![];
         s.read_to_end(&mut raw).map_err(|e| e.to_string())?;
         let text = String::from_utf8(raw).map_err(|e| e.to_string())?;
         let (head, body) = text.split_once("\r\n\r\n").ok_or("no HTTP answer")?;
-        if !head.starts_with("HTTP/1.1 200") {
+        if !head.starts_with("HTTP/1.1 2") {
             return Err(format!(
-                "GET {path}: {} {body}",
+                "{method} {path}: {} {body}",
                 head.lines().next().unwrap_or("")
             ));
         }
@@ -438,7 +553,7 @@ mod tests {
     /// The values SPEC.md lists, so any build that disagrees with it fails.
     #[test]
     fn the_spec_examples() {
-        let first: Vec<_> = window(1, 0, 0).collect();
+        let first: Vec<_> = window(1, 0, 0, Profile::Plant).collect();
         assert_eq!(first.len(), 180); // tag 0 bursts in window 0
         let mut out = vec![];
         for &(u, v) in &first[..3] {
@@ -447,8 +562,10 @@ mod tests {
             out.push(b'\n');
         }
         assert_eq!(String::from_utf8(out).unwrap(), SPEC_EXAMPLE);
-        assert_eq!(window(1, 1, 0).count(), 18);
-        assert_eq!(name(1_234_567), "plant/a123/u45/t67");
+        assert_eq!(window(1, 1, 0, Profile::Plant).count(), 18);
+        assert_eq!(window(1, 1, 0, Profile::One).count(), 1);
+        assert_eq!(window(1, 1, 0, Profile::Second).count(), 600);
+        assert_eq!(name(1_234_567, Profile::Plant), "plant/a123/u45/t67");
         let mut out = vec![];
         decimal(&mut out, -510).unwrap();
         assert_eq!(out, b"-5.10");

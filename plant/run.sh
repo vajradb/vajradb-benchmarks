@@ -1,7 +1,10 @@
 #!/usr/bin/env bash
-# Runs the plant-profile benchmark (SPEC.md) with released VajraDB binaries: the history
-# loaded offline into a new data directory, the most recent windows written through a running
-# server, then every answer checked against the readings regenerated from the seed.
+# Runs the plant-profile benchmark (SPEC.md) with released VajraDB binaries: the tags defined,
+# the history loaded offline into a new data directory, the most recent windows written
+# through a running server, then the server reopened, queried, and every answer checked
+# against the readings regenerated from the seed. Everything is measured from outside, as a
+# user could: wall time, the server's resident memory (VmRSS in /proc), the data directory's
+# size (du), the documented HTTP API and its /metrics.
 #
 #   VAJRADB_BIN=/path/to/release plant/run.sh
 #
@@ -9,72 +12,223 @@
 #   VAJRADB_BIN  directory holding vajradb-cli and vajradb-server (default: on PATH)
 #   WORK         where the data directory goes (default: ./work; it is deleted first)
 #   TAGS         tags (default 10000)
+#   PROFILE      plant or one (SPEC.md, Profiles; default plant)
+#   DEFINE       how the tags are defined: dir (vajradb-cli settings --dir, the default) or
+#                server (vajradb-cli settings --server, through a running server)
 #   HISTORY      windows of 600 s loaded offline (default 135; 83349 for twenty trillion
-#                readings at 10^7 tags)
-#   TAIL         windows written through the server after it (default 27)
+#                readings at 10^7 tags; 0 for none)
+#   TAIL         windows written through the server after it (default 27; 64, or 1008 for a
+#                week)
+#   SEAL_EVERY   if set, the server's --seal-every in seconds, and the tail is written one
+#                window per seal (paced): TAGS=1000000 HISTORY=0 TAIL=1008 SEAL_EVERY=15 is a
+#                week of a million tags sealed every 10 minutes of the readings' time
+#   YEAR         windows of one one-second tag (profile second) loaded offline after, for
+#                /plot, /time-weighted and /stats over them (default 52560, a year; 0 for
+#                none)
 #   PARTS        files fed in parallel, one generator each (default: the CPU count)
 #   SEED         the seed (default 1)
 #   SAMPLE       tags checked over the whole history (default 1000)
+#   LAST_DAY     tags checked over the last day (default: every tag)
+#   RUNS         times each query is asked (default 5)
 #   PORT         the server's port (default 8650)
 set -euo pipefail
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 bin=${VAJRADB_BIN:+$VAJRADB_BIN/}
 cli=${bin}vajradb-cli server=${bin}vajradb-server
 work=${WORK:-$PWD/work}
-tags=${TAGS:-10000} history=${HISTORY:-135} tail=${TAIL:-27}
-parts=${PARTS:-$(nproc)} seed=${SEED:-1} sample=${SAMPLE:-1000} port=${PORT:-8650}
+tags=${TAGS:-10000} profile=${PROFILE:-plant} define=${DEFINE:-dir}
+history=${HISTORY:-135} tail=${TAIL:-27} seal=${SEAL_EVERY:-} year=${YEAR:-52560}
+parts=${PARTS:-$(nproc)} seed=${SEED:-1} sample=${SAMPLE:-1000} last_day=${LAST_DAY:-$tags}
+runs=${RUNS:-5} port=${PORT:-8650}
 end=$((history + tail))
 url=http://127.0.0.1:$port
 
-cargo build --release --quiet --manifest-path "$here/Cargo.toml"
+# Built here unless there is no cargo (in a container given a built plant).
+if command -v cargo > /dev/null; then cargo build --release --quiet --manifest-path "$here/Cargo.toml"; fi
 plant=$here/target/release/plant
 "$cli" --version
 rm -rf "$work" && mkdir -p "$work" && cd "$work"
 
+now() { date +%s.%N; }
+since() { awk -v a="$1" -v b="$(now)" 'BEGIN { printf "%.2f", b - a }'; }
+# rss: the server's resident memory in kB, as the OS reports it.
+rss() { awk '/^VmRSS/ { print $2 }' "/proc/$pid/status" 2> /dev/null || true; }
+mb() { awk -v k="$1" 'BEGIN { printf "%.0f MB", k * 1024 / 1e6 }'; }
+# disk: the data directory's size, its archive/ and catalog.redb (docs: Data on disk), and
+# bytes a reading of the readings written so far.
+disk() {
+  for f in data data/archive data/catalog.redb; do du -sb "$f"; done | awk -v r="$readings" '
+    { b[NR] = $1 } END { printf "directory %d bytes (archive/ %d, catalog.redb %d), %.3f bytes a reading\n",
+      b[1], b[2], b[3], r ? b[1] / r : 0 }'
+}
+
+# serve ARGS...: starts the server on the data directory, and waits for its listening line.
+pid=
+trap 'kill -TERM $pid 2> /dev/null || true' EXIT
+serve() {
+  start=$(now)
+  "$server" --dir data --listen "127.0.0.1:$port" "$@" > server.log 2>&1 &
+  pid=$!
+  until grep -q listening server.log; do
+    kill -0 "$pid" 2> /dev/null || { cat server.log; exit 1; }
+    sleep 0.01
+  done
+  opened=$(since "$start")
+}
+# stop: stops the server as an operator would (SIGTERM: it seals and exits).
+stop() { kill -TERM "$pid" && wait "$pid" || true; }
+
 # The bound: what vajradb-cli suggest proposes from a day of tag 0's readings.
 "$plant" series --seed "$seed" --tag 0 --to 144 > tag0.csv
 read -r dev step < <("$cli" suggest tag0.csv | sed -n 's/.* dev \([^ ]*\) step \([^ ]*\)$/\1 \2/p' | head -1)
-echo "bound: dev $dev step $step (one tag in five lossless)"
-"$plant" settings --tags "$tags" --dev "$dev" --step "$step" > settings.jsonl
-"$cli" settings --dir data settings.jsonl
+echo "bound: dev $dev step $step ($profile profile)"
+"$plant" settings --profile "$profile" --tags "$tags" --dev "$dev" --step "$step" > settings.jsonl
+# A tag of its own for the write probe below.
+echo '{"tag":"probe/write","codec":"lossless","dev":0,"step":0}' >> settings.jsonl
 
-# feed FROM TO CHUNK: one process substitution per part, each a generator's output.
+if [ "$define" = server ]; then
+  serve
+  start=$(now)
+  "$cli" settings --server "$url" settings.jsonl
+  took=$(since "$start")
+  stop
+else
+  start=$(now)
+  "$cli" settings --dir data settings.jsonl
+  took=$(since "$start")
+fi
+du -sb data/catalog.redb | awk -v t="$took" -v d="$define" \
+  '{ printf "define: %.2f s (settings --%s), catalog.redb %d bytes\n", t, d, $1 }'
+
+# feed FROM TO CHUNK M PLANT-ARGS...: M process substitutions, each a generator's output.
 feed() {
+  local from=$1 to=$2 chunk=$3 m=$4 k
+  shift 4
   files=()
-  for k in $(seq 0 $((parts - 1))); do
-    files+=("<(\"$plant\" readings --seed $seed --tags $tags --from $1 --to $2 --chunk $3 --part $k/$parts)")
+  for k in $(seq 0 $((m - 1))); do
+    files+=("<(\"$plant\" readings --seed $seed --from $from --to $to --chunk $chunk --part $k/$m $*)")
   done
 }
-# load WHAT ARGS...: runs vajradb-cli import on the files feed made, and says how fast.
-load() {
-  local what=$1 start out took; shift
-  start=$(date +%s.%N)
+# import ARGS...: runs vajradb-cli import on the files feed made, and counts the readings.
+readings=0
+import() {
   out=$(eval "\"$cli\" import $* --parallel --max-ahead 0 ${files[*]}")
-  took=$(echo "$(date +%s.%N) - $start" | bc)
+  readings=$((readings + ${out%% *}))
+}
+# load WHAT ARGS...: imports, and says how fast.
+load() {
+  local what=$1 start took
+  shift
+  start=$(now)
+  import "$@"
+  took=$(since "$start")
   echo "$out"
-  awk -v r="${out%% *}" -v s="$took" -v w="$what" -v p="$parts" \
+  awk -v r="${out%% *}" -v s="$took" -v w="$what" -v p="${#files[@]}" \
     'BEGIN { printf "%s: %.1f s, %.0f readings a second from %d parts\n", w, s, r / s, p }'
 }
 
-feed 0 "$history" 144
-load "offline, $history windows" --dir data
+if [ "$history" -gt 0 ]; then
+  feed 0 "$history" 144 "$parts" --profile "$profile" --tags "$tags"
+  load "offline, $history windows" --dir data
+fi
 
-"$server" --dir data --listen "127.0.0.1:$port" --max-ahead 0 > server.log 2>&1 &
-pid=$!
-until grep -q listening server.log; do sleep 0.2; done
-feed "$history" "$end" 1
-load "through the server, $tail windows" --server "$url"
-kill -TERM "$pid" && wait "$pid" || true
+# Through the server: its memory and its seals (from /metrics) sampled every second, and a
+# reading written to the probe tag every 0.1 s, each write's time kept.
+serve --max-ahead 0 ${seal:+--seal-every "$seal"}
+while kill -0 "$pid" 2> /dev/null; do
+  echo "$(now) $(rss) $("$plant" get --server "$url" /metrics 2> /dev/null | awk '
+    /^vajradb_last_seal_timestamp_seconds / { e = $2 } /^vajradb_seal_duration_seconds_sum / { s = $2 }
+    /^vajradb_seal_duration_seconds_count / { c = $2 } END { printf "%.3f %.6f %d\n", e, s, c }')"
+  sleep 1
+done > samples.txt &
+sampler=$!
+"$plant" probe --server "$url" --tag probe/write --every 100 > probe.txt &
+probe=$!
+if [ -z "$seal" ]; then
+  feed "$history" "$end" 1 "$parts" --profile "$profile" --tags "$tags"
+  load "through the server, $tail windows" --server "$url"
+else
+  # Window K is fed K seal intervals after the first, so the server seals about every 10
+  # minutes of the readings' time.
+  echo "through the server, $tail windows, one each $seal s seal"
+  start=$(now) behind=0 writing=0 before=$readings
+  for r in $(seq "$history" $((end - 1))); do
+    feed "$r" $((r + 1)) 1 "$parts" --profile "$profile" --tags "$tags"
+    t=$(now)
+    import --server "$url"
+    writing=$(awk -v w="$writing" -v t="$t" -v n="$(now)" 'BEGIN { print w + n - t }')
+    k=$((r - history + 1))
+    wait=$(awk -v s="$start" -v k="$k" -v e="$seal" -v n="$(now)" 'BEGIN { print s + k * e - n }')
+    if awk -v w="$wait" 'BEGIN { exit !(w < 0) }'; then behind=$((behind + 1)); else sleep "$wait"; fi
+    if [ $((k % 64)) = 0 ] || [ "$k" = "$tail" ]; then
+      echo "  $k windows: memory $(mb "$(rss)") (peak so far $(mb "$(awk '$2 > m { m = $2 } END { print m }' samples.txt)")), $(disk)"
+    fi
+  done
+  awk -v r=$((readings - before)) -v w="$writing" -v n="$tail" 'BEGIN {
+    printf "writing: %.2f s a window on average, %.0f readings a second\n", w / n, r / w }'
+  echo "windows fed later than their seal interval: $behind of $tail"
+fi
+"$plant" get --server "$url" /metrics | awk '
+  /^vajradb_seal_duration_seconds_bucket/ { split($1, a, "\""); le[++n] = a[2]; v[n] = $2 }
+  /^vajradb_seal_duration_seconds_sum / { s = $2 } /^vajradb_seal_duration_seconds_count / { c = $2 }
+  END { for (i = n; i > 1 && v[i - 1] == c; i--); if (c) printf "seals: %d, %.2f s on average, each at most %s s\n", c, s / c, le[i]
+        else print "seals: none while writing" }'
+stop
+wait "$sampler" "$probe" || true
+awk '$2 { s += $2; n++; if ($2 > m) m = $2 } END {
+  printf "memory while writing: mean %.0f MB, peak %.0f MB (VmRSS, %d samples a second apart)\n",
+    s / n * 1024 / 1e6, m * 1024 / 1e6, n }' samples.txt
+# Each write's time, and those sent while a seal ran: a seal's span is the end /metrics gives
+# and its duration, the sum's step between two samples one seal apart.
+lat() {
+  sort -n | awk '{ v[NR] = $1 } END { p = int(NR * 0.99); p += p < NR * 0.99;
+    if (NR) printf "%d writes, median %.1f ms, 99th percentile %.1f ms, worst %.1f ms\n", NR, v[int((NR + 1) / 2)], v[p], v[NR]
+    else print "no writes" }'
+}
+awk 'NR == FNR { if (FNR > 1 && $5 == c + 1) { n++; a[n] = $3 - ($4 - s); b[n] = $3 } c = $5; s = $4; next }
+     { while (j < n && b[j + 1] < $1) j++; print (j < n && a[j + 1] <= $1 ? "S" : "O"), $2 }' \
+  samples.txt probe.txt > probe.class
+echo "write latency, a reading of one tag every 0.1 s (POST /points):"
+echo "  all: $(awk '{ print $2 }' probe.class | lat)"
+echo "  sent while a seal ran: $(awk '$1 == "S" { print $2 }' probe.class | lat)"
+echo "disk: $(disk)"
 
-du -sb data/archive | awk '{ printf "archive: %d bytes\n", $1 }'
-"$server" --dir data --listen "127.0.0.1:$port" > server.log 2>&1 &
-pid=$!
-trap 'kill -TERM $pid 2>/dev/null || true' EXIT
-until grep -q listening server.log; do sleep 0.2; done
+serve
+echo "opening: $opened s to listening, memory then $(mb "$(rss)")"
+stop
+
+if [ "$year" -gt 0 ]; then
+  "$plant" settings --profile second --tags 1 --dev "$dev" --step "$step" > second.jsonl
+  "$cli" settings --dir data second.jsonl
+  feed 0 "$year" 144 1 --profile second --tags 1
+  load "offline, $year windows of a one-second tag" --dir data
+  long=second%2Fa000%2Fu00%2Ft00 le=$((year * 600000))
+else
+  long=plant%2Fa000%2Fu00%2Ft00 le=$((end * 600000))
+fi
+
+serve
+t=plant%2Fa000%2Fu00%2Ft00 e=$((end * 600000))
+# /wide: 100 tags spread over the catalog, at most 9,000 windows (a value a window each).
+wide=$(awk -v n="$tags" 'BEGIN { for (j = 0; j < 100 && j < n; j++) { i = int(j * n / (n < 100 ? n : 100))
+  printf "&tag=plant%%2Fa%03d%%2Fu%02d%%2Ft%02d", int(i / 10000), int(i / 100) % 100, i % 100 } }')
+ws=$(((end > 9000 ? end - 9000 : 0) * 600000))
+names=("/browse, the root" "/browse, a unit" "/tags?search= 1 in 10^4" "/tags?search= none"
+  "/recorded" "/interpolated" "/wide, 100 tags" "/plot" "/time-weighted" "/stats")
+paths=("/browse?path=plant" "/browse?path=plant%2Fa000%2Fu00" "/tags?search=u00%2Ft07"
+  "/tags?search=nowhere" "/recorded?tag=$t&start=0&end=$e&limit=100000"
+  "/interpolated?tag=$t&start=0&end=$e&interval=600000" "/wide?start=$ws&end=$e&interval=600000$wide"
+  "/plot?tag=$long&start=0&end=$le&intervals=1000" "/time-weighted?tag=$long&start=0&end=$le"
+  "/stats?tag=$long&start=0&end=$le&interval=86400000")
+echo "queries, $runs each (tag 0 over its $end windows; /plot, /time-weighted and /stats over $((le / 600000)) windows of ${long//%2F//}):"
+"$plant" time --server "$url" --runs "$runs" "${paths[@]}" | awk -v names="$(printf '%s\n' "${names[@]}")" '
+  BEGIN { split(names, n, "\n") } { printf "  %-24s median %8.1f ms, worst %8.1f ms\n", n[NR], $2, $3 }'
+echo "memory after the queries: $(mb "$(rss)")"
+
 check() {
   local pids=() k
   for k in $(seq 0 $((parts - 1))); do
-    "$plant" check --server "$url" --seed "$seed" --tags "$tags" --dev "$dev" --part "$k/$parts" "$@" > "check.$k" &
+    "$plant" check --server "$url" --profile "$profile" --seed "$seed" --tags "$tags" --dev "$dev" --part "$k/$parts" "$@" > "check.$k" &
     pids+=($!)
   done
   local failed=0
@@ -84,5 +238,5 @@ check() {
 }
 echo "check: $sample tags over the whole history"
 check --sample "$sample" --from 0 --to "$end"
-echo "check: every tag over the last day"
-check --from $((end - 144)) --to "$end"
+echo "check: $last_day tags over the last day"
+check --sample "$last_day" --from $((end > 144 ? end - 144 : 0)) --to "$end"

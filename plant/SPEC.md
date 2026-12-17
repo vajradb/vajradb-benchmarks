@@ -60,6 +60,18 @@ written as a decimal with two places (`-0.20`, `47.05`). The wave is a curve, li
 
 **Examples**, seed 1, origin 0: tag 0 bursts in window 0, and its first readings are `2669, -0.20`, `6002, -0.25`, `9335, -0.26`; tag 1's first is `27880, 3.78`. `cargo test` checks these.
 
+## Profiles
+
+`--profile` changes only how many readings a tag sends in a window and which tags are lossless; the times follow the same rule, `p = 600000 / c` apart from `φ = k mod p`, and the values the same formula.
+
+| Profile | Readings `c` of tag `i` in window `r` | Lossless | Names |
+|---|---|---|---|
+| `plant` (the default) | 180 if `(i + r) mod 27 = 0`, else 18 | `i mod 5 = 4` | `plant/aAAA/uUU/tTT` |
+| `one` | 1 | none | `plant/aAAA/uUU/tTT` |
+| `second` | 600: a reading a second | none | `second/aAAA/uUU/tTT` |
+
+`one` is a reading a tag a window, at `u = r × 600000 + k mod 600000`: the least a tag can send in a seal of 600 s. `second` is a one-second tag, as a temperature read every second; `run.sh` loads a year of one such tag (52,560 windows, 31.5 million readings) beside the plant's, so that its `/plot`, `/time-weighted` and `/stats` are timed over a year. Its tags' names keep them apart from the plant's in one data directory. Every bounded tag takes the bound `suggest` proposes from tag 0's day of the plant profile.
+
 ## How many
 
 `N` tags over `W` windows, `W` a multiple of 27, send `24 × N × W` readings.
