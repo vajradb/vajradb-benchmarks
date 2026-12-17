@@ -20,8 +20,9 @@
 #   TAIL         windows written through the server after it (default 27; 64, or 1008 for a
 #                week)
 #   SEAL_EVERY   if set, the server's --seal-every in seconds, and the tail is written one
-#                window per seal (paced): TAGS=1000000 HISTORY=0 TAIL=1008 SEAL_EVERY=15 is a
-#                week of a million tags sealed every 10 minutes of the readings' time
+#                window per seal (paced): each window waits for its interval and for a seal
+#                to end after it was written. TAGS=1000000 HISTORY=0 TAIL=1008 SEAL_EVERY=15
+#                is a week of a million tags sealed every 10 minutes of the readings' time
 #   YEAR         windows of one one-second tag (profile second) loaded offline after, for
 #                /plot, /time-weighted and /stats over them (default 52560, a year; 0 for
 #                none)
@@ -31,6 +32,10 @@
 #   LAST_DAY     tags checked over the last day (default: every tag)
 #   RUNS         times each query is asked (default 5)
 #   PORT         the server's port (default 8650)
+#
+# What it prints goes to WORK/run.log too, beside samples.txt (each second: the time, the
+# server's VmRSS in kB, and from /metrics the last seal's end, the seals' total seconds and
+# their count) and probe.txt (each write of the probe: when it was sent, its milliseconds).
 set -euo pipefail
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 bin=${VAJRADB_BIN:+$VAJRADB_BIN/}
@@ -46,8 +51,9 @@ url=http://127.0.0.1:$port
 # Built here unless there is no cargo (in a container given a built plant).
 if command -v cargo > /dev/null; then cargo build --release --quiet --manifest-path "$here/Cargo.toml"; fi
 plant=$here/target/release/plant
-"$cli" --version
 rm -rf "$work" && mkdir -p "$work" && cd "$work"
+exec > >(tee run.log) 2>&1
+"$cli" --version
 
 now() { date +%s.%N; }
 since() { awk -v a="$1" -v b="$(now)" 'BEGIN { printf "%.2f", b - a }'; }
@@ -77,6 +83,10 @@ serve() {
 }
 # stop: stops the server as an operator would (SIGTERM: it seals and exits).
 stop() { kill -TERM "$pid" && wait "$pid" || true; }
+# seals: the seals the server has ended, from /metrics.
+seals() { "$plant" get --server "$url" /metrics | awk '/^vajradb_seal_duration_seconds_count / { c = $2 } END { print c + 0 }'; }
+# cpu: the server's CPU seconds so far, as the OS counts them.
+cpu() { awk -v hz="$(getconf CLK_TCK)" '{ sub(/.*\) /, ""); print ($12 + $13) / hz }' "/proc/$pid/stat"; }
 
 # The bound: what vajradb-cli suggest proposes from a day of tag 0's readings.
 "$plant" series --seed "$seed" --tag 0 --to 144 > tag0.csv
@@ -148,31 +158,44 @@ if [ -z "$seal" ]; then
   feed "$history" "$end" 1 "$parts" --profile "$profile" --tags "$tags"
   load "through the server, $tail windows" --server "$url"
 else
-  # Window K is fed K seal intervals after the first, so the server seals about every 10
-  # minutes of the readings' time.
+  # A window per seal interval, and none before a seal has ended since the last was written,
+  # so the readings never run ahead of the server's seals.
   echo "through the server, $tail windows, one each $seal s seal"
-  start=$(now) behind=0 writing=0 before=$readings
+  behind=0 waited=0 longest=0 writing=0 before=$readings cpu0=$(cpu) start=$(now)
   for r in $(seq "$history" $((end - 1))); do
     feed "$r" $((r + 1)) 1 "$parts" --profile "$profile" --tags "$tags"
     t=$(now)
     import --server "$url"
-    writing=$(awk -v w="$writing" -v t="$t" -v n="$(now)" 'BEGIN { print w + n - t }')
+    written=$(now) count=$(seals)
+    writing=$(awk -v w="$writing" -v t="$t" -v n="$written" 'BEGIN { print w + n - t }')
+    if awk -v t="$t" -v n="$written" -v e="$seal" 'BEGIN { exit !(n - t > e) }'; then behind=$((behind + 1)); fi
+    while [ "$(seals)" -le "$count" ]; do
+      kill -0 "$pid" 2> /dev/null || { echo "the server stopped:"; cat server.log; exit 1; }
+      sleep 1
+    done
+    over=$(awk -v t="$t" -v e="$seal" -v n="$(now)" 'BEGIN { print n - t - e }')
+    if awk -v o="$over" 'BEGIN { exit !(o > 0) }'; then
+      waited=$((waited + 1))
+      longest=$(awk -v l="$longest" -v o="$over" 'BEGIN { print (o > l ? o : l) }')
+    else
+      sleep "${over#-}"
+    fi
     k=$((r - history + 1))
-    wait=$(awk -v s="$start" -v k="$k" -v e="$seal" -v n="$(now)" 'BEGIN { print s + k * e - n }')
-    if awk -v w="$wait" 'BEGIN { exit !(w < 0) }'; then behind=$((behind + 1)); else sleep "$wait"; fi
     if [ $((k % 64)) = 0 ] || [ "$k" = "$tail" ]; then
       echo "  $k windows: memory $(mb "$(rss)") (peak so far $(mb "$(awk '$2 > m { m = $2 } END { print m }' samples.txt)")), $(disk)"
     fi
   done
   awk -v r=$((readings - before)) -v w="$writing" -v n="$tail" 'BEGIN {
     printf "writing: %.2f s a window on average, %.0f readings a second\n", w / n, r / w }'
-  echo "windows fed later than their seal interval: $behind of $tail"
+  awk -v c="$(awk -v a="$cpu0" -v b="$(cpu)" 'BEGIN { print b - a }')" -v s="$(since "$start")" \
+    'BEGIN { printf "server CPU while writing: %.2f cores on average\n", c / s }'
+  echo "windows whose writing took longer than the interval: $behind of $tail"
+  echo "windows that waited past their interval for a seal: $waited of $tail, the longest $longest s more"
 fi
-"$plant" get --server "$url" /metrics | awk '
-  /^vajradb_seal_duration_seconds_bucket/ { split($1, a, "\""); le[++n] = a[2]; v[n] = $2 }
-  /^vajradb_seal_duration_seconds_sum / { s = $2 } /^vajradb_seal_duration_seconds_count / { c = $2 }
-  END { for (i = n; i > 1 && v[i - 1] == c; i--); if (c) printf "seals: %d, %.2f s on average, each at most %s s\n", c, s / c, le[i]
-        else print "seals: none while writing" }'
+# Each seal's duration: the step of the seals' total between two samples one seal apart.
+awk -v e="${seal:-600}" 'FNR > 1 && $5 == c + 1 { d = $4 - s; if (d > m) m = d; o += d > e } { c = $5; s = $4 }
+  END { if (c) printf "seals: %d, %.2f s on average, the longest %.2f s, %d longer than the interval\n", c, s / c, m, o
+        else print "seals: none while writing" }' samples.txt
 stop
 wait "$sampler" "$probe" || true
 awk '$2 { s += $2; n++; if ($2 > m) m = $2 } END {

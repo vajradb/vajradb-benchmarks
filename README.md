@@ -16,7 +16,7 @@ plant/target/release/plant check --tags 1000 --to 144 --dev 0.2       # against 
 
 1. the bound from `vajradb-cli suggest` on a day of tag 0, and every tag's settings (`plant settings`) defined in a new data directory, with `vajradb-cli settings --dir` or, with `DEFINE=server`, through a running server: the time it takes and `catalog.redb`'s size;
 2. the history written offline: `vajradb-cli import --dir --parallel`, fed by one generator per core through pipes (`plant readings --part K/M`), so nothing is stored but the data directory;
-3. the most recent windows written through a running `vajradb-server` (`vajradb-cli import --server --parallel`): at once, or with `SEAL_EVERY` one window of 600 s per seal, the server's `--seal-every` shortened so that it seals every 10 minutes of the readings' time. Meanwhile the server's memory and its seals (`vajradb_seal_duration_seconds`, `vajradb_last_seal_timestamp_seconds`) are sampled every second, and a reading of a tag of its own (`probe/write`) is written every 0.1 s and timed. It prints the readings a second, the seals' duration, the server's memory (mean and peak), the writes' latency (all of them, and those sent while a seal ran) and, every 64 windows, the memory and the disk;
+3. the most recent windows written through a running `vajradb-server` (`vajradb-cli import --server --parallel`): at once, or with `SEAL_EVERY` one window of 600 s per seal, the server's `--seal-every` shortened so that it seals every 10 minutes of the readings' time. A window is written no sooner than its interval after the last, and not before a seal has ended since the last was written, so the readings never run ahead of the server; the run says how many windows took longer to write than the interval and how many waited past it for a seal, and how many seals took longer than the interval. Meanwhile the server's memory and its seals (`vajradb_seal_duration_seconds`, `vajradb_last_seal_timestamp_seconds`) are sampled every second, and a reading of a tag of its own (`probe/write`) is written every 0.1 s and timed. It prints the readings a second, the server's CPU, the seals' duration, the server's memory (mean and peak), the writes' latency (all of them, and those sent while a seal ran) and, every 64 windows, the memory and the disk;
 4. the disk: the whole data directory, its `archive/` and `catalog.redb` (see the user guide's Data on disk), and bytes a reading;
 5. the server stopped and started again: the time from its start to its `listening on` line, and its memory then;
 6. a year of one one-second tag loaded offline beside them (`YEAR`, profile `second`), then the queries of the user guide's Running the server, each asked `RUNS` times, the median and worst time of its whole answer: `/browse` at the root and of one unit, `/tags?search=` with text in 1 tag in 10,000 and in none, tag 0's `/recorded` and `/interpolated` over all its readings, `/wide` over 100 tags spread over the catalog, and `/plot`, `/time-weighted` and `/stats` over the one-second tag's year; then the server's memory;
@@ -30,10 +30,26 @@ VAJRADB_BIN=/path/to/release TAGS=100000 HISTORY=135 WORK=/tmp/plant plant/run.s
 |---|---|
 | Loading history, offline and through a server | `TAGS=100000 HISTORY=135` (the defaults otherwise) |
 | A week of writes at a million tags: memory, seals, write latency, disk, opening, queries | `TAGS=1000000 HISTORY=0 TAIL=1008 SEAL_EVERY=15 LAST_DAY=10000` |
-| The same over 64 seals, or at 10^4 to 10^7 tags | `TAIL=64`, `TAGS=10000` ... `10000000` |
+| The same over 64 seals, or at 10^4 to 10^6 tags | `TAIL=64`, `TAGS=10000` ... `1000000` |
+| A week of writes at 10 million tags | `TAGS=10000000 HISTORY=0 TAIL=1008 SEAL_EVERY=300 LAST_DAY=10000` |
 | One reading a tag a seal instead of the plant profile | `PROFILE=one` |
 | Defining the tags through a server | `DEFINE=server` |
 
-`SEAL_EVERY` must be longer than writing a window takes, or the windows fall behind their seals (the run says how many did): a window of a million tags at the plant profile is 24 million readings, about 13 s on a 24-core machine.
+`SEAL_EVERY` must be longer than writing a window takes, or the windows fall behind their seals (the run says how many did): a window of a million tags at the plant profile is 24 million readings, about 13 s on a 24-core machine. If it is too short the run still does not run ahead (it waits for the seals), but a week then takes longer than 1008 intervals.
 
-The `plant` workflow runs it on a GitHub-hosted runner from a published release: Actions, **plant**, **Run workflow**, with the release's tag and the settings above. `runner` picks an x86_64 or an ARM runner (`ubuntu-24.04-arm`), and `memory` runs the whole benchmark in a container capped at that much memory and swap (`8g`, say). Its summary is the run's output. A hosted runner's job stops after 6 hours, which a week of a million tags does not fit in on a 4-core runner: run 64 seals there, or the week on a larger machine. Twenty trillion readings are `TAGS=10000000 HISTORY=83349` (SPEC.md, How many), which takes about 7 TB of disk and, at the rates measured so far, one to two weeks on a 16-core machine.
+Everything the run prints is also in `run.log` in `WORK`, beside `samples.txt` (a line a second: the time, the server's `VmRSS` in kB, the last seal's time, the seals' total seconds and their count, from `/metrics`) and `probe.txt` (a line a probe write: when it was sent and its latency in ms).
+
+The `plant` workflow runs it on a GitHub-hosted runner from a published release: Actions, **plant**, **Run workflow**, with the release's tag and the settings above. `runner` picks an x86_64 or an ARM runner (`ubuntu-24.04-arm`), and `memory` runs the whole benchmark in a container capped at that much memory and swap (`8g`, say). Its summary is the run's output. A hosted runner's job stops after 6 hours: run 64 seals there, and a week on a machine of your own. Twenty trillion readings are `TAGS=10000000 HISTORY=83349` (SPEC.md, How many), which takes about 7 TB of disk and, at the rates measured so far, one to two weeks on a 16-core machine.
+
+## On a machine of your own
+
+[`plant/remote.sh`](plant/remote.sh) runs `run.sh` on another machine over SSH, for runs longer than a hosted runner allows. Rent or set up the machine yourself (Linux with glibc 2.34 or later), unpack a release for its architecture here, and:
+
+```sh
+plant/remote.sh start user@host /path/to/release TAGS=10000000 HISTORY=0 TAIL=1008 SEAL_EVERY=300 LAST_DAY=10000
+plant/remote.sh status user@host       # running or not, the last lines, disk and memory
+plant/remote.sh fetch user@host results  # run.log, samples.txt, probe.txt, server.log, the checks
+plant/remote.sh stop user@host
+```
+
+It copies the release and this repository's committed files to `~/plant-bench` (`REMOTE_DIR`) and starts the run under `nohup`, so it outlives the SSH session. The data directory is in `~/plant-bench/work`, on the disk being measured. A week of 10 million tags at `SEAL_EVERY=300` takes 1008 × 5 minutes, three and a half days, and about 100 GB of disk.
