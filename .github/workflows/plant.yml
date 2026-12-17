@@ -1,0 +1,64 @@
+name: plant
+run-name: plant ${{ inputs.tags }} tags, ${{ inputs.history }} + ${{ inputs.tail }} windows, ${{ inputs.release }}
+on:
+  workflow_dispatch:
+    inputs:
+      release:
+        description: VajraDB release to run (a tag of vajradb/vajradb with vajradb-cli import --parallel)
+        required: true
+      tags:
+        description: Tags
+        default: "100000"
+      history:
+        description: Windows of 600 s loaded offline
+        default: "135"
+      tail:
+        description: Windows written through the server after them
+        default: "27"
+      sample:
+        description: Tags checked over the whole history
+        default: "1000"
+permissions:
+  contents: read
+jobs:
+  plant:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE: ${{ inputs.release }}
+        run: |
+          gh release download "$RELEASE" -R vajradb/vajradb -p "vajradb-*-x86_64-unknown-linux-gnu.tar.gz*"
+          sha256sum -c vajradb-*.sha256
+          tar xzf vajradb-*-x86_64-unknown-linux-gnu.tar.gz
+          echo "VAJRADB_BIN=$(echo "$PWD"/vajradb-*-x86_64-unknown-linux-gnu)" >> "$GITHUB_ENV"
+      - name: Machine
+        run: |
+          nproc
+          free -m
+          df -h "$GITHUB_WORKSPACE"
+          uname -a
+      - name: Run
+        env:
+          TAGS: ${{ inputs.tags }}
+          HISTORY: ${{ inputs.history }}
+          TAIL: ${{ inputs.tail }}
+          SAMPLE: ${{ inputs.sample }}
+          WORK: ${{ runner.temp }}/plant
+        run: plant/run.sh 2>&1 | tee plant.log; exit "${PIPESTATUS[0]}"
+      - name: Summary
+        if: always()
+        env:
+          TAGS: ${{ inputs.tags }}
+          RELEASE: ${{ inputs.release }}
+        run: |
+          {
+            echo "## plant: $TAGS tags, $RELEASE"
+            echo
+            echo '```'
+            grep -vE '^(plant/|[0-9]+ tags. settings)' plant.log || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

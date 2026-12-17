@@ -1,0 +1,12 @@
+[package]
+name = "plant"
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+description = "The plant-profile benchmark's readings, from a seed, and a checker of a server's answers"
+publish = false
+
+[dependencies]
+
+[profile.release]
+debug = false
