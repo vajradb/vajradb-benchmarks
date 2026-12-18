@@ -2,6 +2,53 @@
 
 Every figure here comes from a run of this repository's benchmark with a published VajraDB release, and can be repeated with the settings given: the run's link, or the output kept in `results/`, has its whole output. Figures are taken from outside, as any user could: wall time, the server's resident memory (`VmRSS`), the data directory's size (`du`), the HTTP API and the server's documented `/metrics`. Newest runs first. Each release's section ends with its change from the previous release, run with the same settings on the same kind of machine.
 
+## 0.7.3, the plant profile over a week of 10^6 tags, 2026-12-18
+
+Release [v0.7.3](https://github.com/vajradb/vajradb/releases/tag/v0.7.3), the `x86_64-unknown-linux-gnu` archive; this repository at `63c9cf6`; the same machine and settings as 0.7.2's week below: Intel Core Ultra 9 275HX (24 cores), 64 GB, Fedora 45, the data directory on tmpfs. Its whole output is in [results/0.7.3-plant-1e6-week.txt](results/0.7.3-plant-1e6-week.txt):
+
+```sh
+VAJRADB_BIN=<the release's directory> TAGS=1000000 HISTORY=0 TAIL=1008 SEAL_EVERY=15 LAST_DAY=10000 plant/run.sh
+```
+
+| | 10^6, a week |
+|---|---|
+| Defining the tags (`settings --dir`) | 10.1 s |
+| Writing through the server | 7.1 M readings/s (3.4 s a window), 2.3 cores |
+| Windows that waited past their interval for a seal | 3 of 1,008, the longest 6.9 s more |
+| Server memory while writing, mean / peak | 1,721 / 4,533 MB |
+| Seals, mean / longest (`vajradb_seal_duration_seconds`) | 6.0 / 10.7 s, none longer than the interval |
+| Write latency, median / 99th percentile / worst | 1.1 / 23 / 141 ms |
+| … of those sent while a seal ran | 1.0 / 24 / 109 ms |
+| Data directory after the week | 9.03 GB, 0.37 bytes a reading |
+| Opening: to listening, memory then | 6.2 s, 76 MB |
+| `/browse`, the root / a unit | 0.3 / 0.3 ms |
+| `/tags?search=`, 1 tag in 10^4 / none | 2.0 / 0.2 ms |
+| `/recorded` / `/interpolated`, tag 0's 1,008 windows | 5.7 / 4.9 ms |
+| `/wide`, 100 tags | 915 ms |
+| A year of a one-second tag: `/plot` / `/time-weighted` / `/stats` | 32 / 0.4 / 32 ms |
+| Memory after the queries | 130 MB |
+| Readings checked, outside their bound | 58.8 M, 0 |
+
+Server memory over the week, in its steps of 64 windows (MB; peak so far in brackets): 654 (2,842), 727 (2,921), 746 (3,317), 820 (3,317), 809 (3,317), 958 (3,317), 982 (3,317), 1,046 (3,341), 392 (3,401), 503 (3,401), 877 (3,834), 1,793 (4,111), 1,757 (4,330), 2,034 (4,533), 1,624 (4,533), 1,829 (4,533). The checks: 1,000 tags over the whole week and 10,000 over its last day.
+
+### Change from 0.7.2
+
+| 0.7.2 → 0.7.3, a week of 10^6 tags | |
+|---|---|
+| Memory while writing, mean | 2,161 → 1,721 MB (-20%) |
+| Memory while writing, peak | 4,487 → 4,533 MB (+1%) |
+| Write latency, 99th percentile / worst | 36 / 400 → 23 / 141 ms |
+| While a seal ran, 99th percentile / worst | 225 / 400 → 24 / 109 ms |
+| Windows that waited past their interval for a seal | 4, the longest 18 s more → 3, the longest 6.9 s more |
+| Seals, mean / longest | 6.2 / 8.1 → 6.0 / 10.7 s |
+| Writing | 7.5 → 7.1 M readings/s |
+| Data directory after the week | 8.86 → 9.03 GB, 0.37 → 0.37 bytes a reading |
+| Opening: to listening, memory then | 2.5 s, 163 MB → 6.2 s, 76 MB |
+| `/wide`, 100 tags | 456 → 915 ms |
+| Memory after the queries | 324 → 130 MB |
+
+Writes sent while a seal ran no longer wait: their 99th percentile fell from 225 to 24 ms, and the worst write of the week from 400 to 141 ms. Memory's mean fell by a fifth, but not its peak, which is set late in the week: from about the 700th window on, memory passes 3.5 GB in most seals, as it did on 0.7.2. Opening took longer, and so did `/wide`: the two releases' servers opening this week's directory in turn took 3.9 s (0.7.3) against 2.4 s (0.7.2), and their slowest of five `/wide` 2.1 s against 1.3 s, so these are 0.7.3's own and not the machine's.
+
 ## 0.7.3, the plant profile over 64 seals, 2026-12-18
 
 Release [v0.7.3](https://github.com/vajradb/vajradb/releases/tag/v0.7.3); this repository at `63c9cf6`; the same runners and settings as 0.7.1's below (GitHub-hosted, 4 cores, 16 GB: `ubuntu-24.04`, and `ubuntu-24.04-arm` inside a container capped at 8 GB of memory and swap), `HISTORY=0 TAIL=64 LAST_DAY=10000` and the settings below; each run's whole output is in `results/0.7.3-plant-*-64.txt`:
