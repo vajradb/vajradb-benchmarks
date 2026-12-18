@@ -1,6 +1,6 @@
 # Results
 
-Every figure here comes from a run of this repository's benchmark with a published VajraDB release, and can be repeated with the settings given: the run's link, or the output kept in `results/`, has its whole output. Figures are taken from outside, as any user could: wall time, the server's resident memory (`VmRSS`), the data directory's size (`du`), the HTTP API and the server's documented `/metrics`. Newest runs first.
+Every figure here comes from a run of this repository's benchmark with a published VajraDB release, and can be repeated with the settings given: the run's link, or the output kept in `results/`, has its whole output. Figures are taken from outside, as any user could: wall time, the server's resident memory (`VmRSS`), the data directory's size (`du`), the HTTP API and the server's documented `/metrics`. Newest runs first. Each release's section ends with its change from the previous release, run with the same settings on the same kind of machine.
 
 ## 0.7.3, the plant profile over 64 seals, 2026-12-18
 
@@ -31,7 +31,23 @@ Release [v0.7.3](https://github.com/vajradb/vajradb/releases/tag/v0.7.3); this r
 | Memory after the queries | 47 MB | 50 MB | 83 MB | 86 MB |
 | Readings checked, outside their bound | 16.9 M, 0 | 16.9 M, 0 | 16.9 M, 0 | 16.9 M, 0 |
 
-Query times are medians; hosted runners share their machines, so a query's time varies from one run to the next more than its median suggests (`/wide` on ARM, the year's `/plot` and `/stats` at 10^4). Against 0.7.1 on the same runners, at a million tags: memory while writing about 30% lower, and writes' 99th percentile latency from about 0.6 s to 17 ms.
+Query times are medians; hosted runners share their machines, so a query's time varies from one run to the next more than its median suggests (`/wide` on ARM, the year's `/plot` and `/stats` at 10^4).
+
+### Change from 0.7.2
+
+| 0.7.2 → 0.7.3 | 10^4 | 10^5 | 10^6, x86_64 | 10^6, ARM, 8 GB cap |
+|---|---|---|---|---|
+| Memory while writing, mean | 120 → 70 MB (-42%) | 400 → 165 MB (-59%) | 1,345 → 1,185 MB (-12%) | 1,315 → 1,232 MB (-6%) |
+| Memory while writing, peak | 219 → 146 MB (-33%) | 738 → 433 MB (-41%) | 2,688 → 2,354 MB (-12%) | 2,370 → 2,568 MB (+8%) |
+| Write latency, 99th percentile | 12.4 → 6.4 ms | 22.8 → 6.4 ms | 205 → 16.5 ms | 63.1 → 17.3 ms |
+| Write latency, worst | 552 → 210 ms | 75.2 → 11.3 ms | 912 → 620 ms | 439 → 177 ms |
+| While a seal ran, 99th percentile / worst | 17.5 / 17.5 → 1.8 / 17.8 ms | 27.8 / 36.0 → 1.4 / 4.9 ms | 387 / 663 → 17.9 / 59.0 ms | 344 / 439 → 15.2 / 94.2 ms |
+| Seals, mean | 0.12 → 0.16 s | 1.0 → 0.8 s | 9.4 → 7.7 s | 8.4 → 9.6 s |
+| Writing | 1.5 → 1.2 M readings/s | 1.4 → 2.1 M readings/s | 1.3 → 1.8 M readings/s | 1.9 → 1.8 M readings/s |
+| Bytes a reading after 64 seals | 0.50 → 0.50 | 0.47 → 0.47 | 0.74 → 0.63 | 0.65 → 0.75 |
+| Memory after the queries | 56 → 47 MB | 61 → 50 MB | 361 → 83 MB | 209 → 86 MB |
+
+Writes wait much less, above all while a seal runs: at a million tags the 99th percentile of those fell from 0.34 to 0.39 s to under 20 ms. Memory while writing is lower at every size but the ARM run's peak. Figures that 0.7.3 did not set out to change (a seal's time, writing, a short run's bytes a reading, query times) move both ways from one hosted run to the next.
 
 ## 0.7.2, the plant profile over a week of 10^6 tags, 2026-12-17
 
@@ -61,6 +77,57 @@ VAJRADB_BIN=<the release's directory> TAGS=1000000 HISTORY=0 TAIL=1008 SEAL_EVER
 | Readings checked, outside their bound | 58.8 M, 0 |
 
 Server memory over the week, in its steps of 64 windows (MB; peak so far in brackets): 1,334 (3,028), 1,501 (3,254), 1,526 (3,306), 1,516 (3,458), 1,675 (3,521), 1,698 (3,532), 1,816 (3,532), 1,899 (3,647), 1,359 (3,940), 1,360 (3,940), 1,482 (4,006), 1,744 (4,304), 2,427 (4,304), 3,114 (4,423), 2,609 (4,487), 2,878 (4,487). The checks: 1,000 tags over the whole week and 10,000 over its last day.
+
+### Change from 0.7.1
+
+None to give: this is the first week published.
+
+## 0.7.2, the plant profile over 64 seals, 2026-12-18
+
+Release [v0.7.2](https://github.com/vajradb/vajradb/releases/tag/v0.7.2), run after its release so that 0.7.3 has a release before it to compare with; this repository at `8e5d0dc`; the same runners and settings as 0.7.1's below, `HISTORY=0 TAIL=64 LAST_DAY=10000` and the settings below; each run's whole output is in `results/0.7.2-plant-*-64.txt`:
+
+| Run | `TAGS` | `SEAL_EVERY` | Runner |
+|---|---|---|---|
+| [50248356653](https://github.com/vajradb/vajradb-benchmarks/actions/runs/50248356653) | 10,000 | 5 | `ubuntu-24.04` |
+| [50248361043](https://github.com/vajradb/vajradb-benchmarks/actions/runs/50248361043) | 100,000 | 10 | `ubuntu-24.04` |
+| [50248365276](https://github.com/vajradb/vajradb-benchmarks/actions/runs/50248365276) | 1,000,000 | 30 | `ubuntu-24.04` |
+| [50248369547](https://github.com/vajradb/vajradb-benchmarks/actions/runs/50248369547) | 1,000,000 | 30 | `ubuntu-24.04-arm`, `memory: 8g` |
+
+| | 10^4 | 10^5 | 10^6, x86_64 | 10^6, ARM, 8 GB cap |
+|---|---|---|---|---|
+| Defining the tags (`settings --dir`) | 0.13 s | 1.7 s | 16.6 s | 18.3 s |
+| Writing through the server | 1.5 M readings/s | 1.4 M readings/s | 1.3 M readings/s | 1.9 M readings/s |
+| Server memory while writing, mean / peak | 120 / 219 MB | 400 / 738 MB | 1,345 / 2,688 MB | 1,315 / 2,370 MB |
+| Seals, mean / longest (`vajradb_seal_duration_seconds`) | 0.12 / 0.15 s | 1.0 / 1.1 s | 9.4 / 11.2 s | 8.4 / 8.7 s |
+| Write latency, median / 99th percentile / worst | 1.0 / 12.4 / 552 ms | 0.9 / 22.8 / 75.2 ms | 2.5 / 205 / 912 ms | 1.2 / 63.1 / 439 ms |
+| Write latency while a seal ran, median / 99th percentile / worst | 1.1 / 17.5 / 17.5 ms | 0.9 / 27.8 / 36.0 ms | 0.9 / 387 / 663 ms | 1.0 / 344 / 439 ms |
+| Data directory after 64 seals, bytes a reading | 0.50 | 0.47 | 0.74 | 0.65 |
+| Opening: to listening, memory then | 0.03 s, 39 MB | 0.05 s, 43 MB | 3.4 s, 83 MB | 1.3 s, 71 MB |
+| `/browse`, the root / a unit | 0.2 / 0.2 ms | 0.3 / 0.4 ms | 0.3 / 0.3 ms | 0.3 / 0.2 ms |
+| `/tags?search=`, 1 tag in 10^4 / none | 0.2 / 0.2 ms | 0.5 / 0.3 ms | 2.1 / 0.2 ms | 2.2 / 0.2 ms |
+| `/recorded` / `/interpolated`, tag 0's 64 windows | 0.7 / 0.6 ms | 0.8 / 0.8 ms | 1.4 / 1.3 ms | 1.8 / 1.7 ms |
+| `/wide`, 100 tags | 30.4 ms | 54.0 ms | 394 ms | 163 ms |
+| A year of a one-second tag: `/plot` / `/time-weighted` / `/stats` | 46.3 / 0.2 / 48.2 ms | 58.1 / 0.4 / 60.7 ms | 31.7 / 0.2 / 34.7 ms | 36.0 / 0.3 / 36.3 ms |
+| Memory after the queries | 56 MB | 61 MB | 361 MB | 209 MB |
+| Readings checked, outside their bound | 16.9 M, 0 | 16.9 M, 0 | 16.9 M, 0 | 16.9 M, 0 |
+
+Query times are medians.
+
+### Change from 0.7.1
+
+| 0.7.1 → 0.7.2 | 10^4 | 10^5 | 10^6, x86_64 | 10^6, ARM, 8 GB cap |
+|---|---|---|---|---|
+| Memory while writing, mean | 123 → 120 MB (-2%) | 404 → 400 MB (-1%) | 1,643 → 1,345 MB (-18%) | 1,712 → 1,315 MB (-23%) |
+| Memory while writing, peak | 204 → 219 MB (+7%) | 698 → 738 MB (+6%) | 3,535 → 2,688 MB (-24%) | 3,311 → 2,370 MB (-28%) |
+| Write latency, 99th percentile | 3.9 → 12.4 ms | 62.5 → 22.8 ms | 567 → 205 ms | 609 → 63.1 ms |
+| Write latency, worst | 50.9 → 552 ms | 92.5 → 75.2 ms | 1886 → 912 ms | 2439 → 439 ms |
+| While a seal ran, 99th percentile / worst | 3.1 / 3.1 → 17.5 / 17.5 ms | 57.9 / 92.5 → 27.8 / 36.0 ms | 567 / 1886 → 387 / 663 ms | 618 / 2439 → 344 / 439 ms |
+| Seals, mean | 0.13 → 0.12 s | 1.3 → 1.0 s | 9.8 → 9.4 s | 11.0 → 8.4 s |
+| Writing | 1.9 → 1.5 M readings/s | 1.3 → 1.4 M readings/s | 1.6 → 1.3 M readings/s | 1.4 → 1.9 M readings/s |
+| Bytes a reading after 64 seals | 0.50 → 0.50 | 0.47 → 0.47 | 0.74 → 0.74 | 0.73 → 0.65 |
+| Memory after the queries | 55 → 56 MB | 59 → 61 MB | 355 → 361 MB | 352 → 209 MB |
+
+At a million tags memory while writing fell by a fifth to over a quarter and writes waited less; at 10^4 and 10^5 tags memory is about the same.
 
 ## 0.7.1, the plant profile over 64 seals, 2026-12-17
 
@@ -93,3 +160,7 @@ Settings: `HISTORY=0 TAIL=64 LAST_DAY=10000` (the rest default) and the settings
 | Readings checked, outside their bound | 16.9 M, 0 | 16.9 M, 0 | 16.9 M, 0 | 16.9 M, 0 |
 
 Query times are medians. Write latency is of one reading written every 0.1 s by a separate client while the windows are written. The data directory's bytes a reading fall as readings accumulate, as the tags' definitions are a larger share of a short run: a week is the figure to plan with.
+
+### Change from 0.7.0
+
+None to give: the one run of 0.7.0 in this repository's workflow (135 windows loaded offline and 27 written through the server, at 10^5 tags) used other settings.
