@@ -4,7 +4,7 @@ Every figure here comes from a run of this repository's benchmark with a publish
 
 ## 0.7.3, the plant profile over 64 seals, 2026-12-18
 
-Release [v0.7.3](https://github.com/vajradb/vajradb/releases/tag/v0.7.3); this repository at `63c9cf6`; the same runners and settings as 0.7.1's below (GitHub-hosted, 4 cores, 16 GB: `ubuntu-24.04`, and `ubuntu-24.04-arm` inside a container capped at 8 GB of memory and swap), `HISTORY=0 TAIL=64 LAST_DAY=10000` and:
+Release [v0.7.3](https://github.com/vajradb/vajradb/releases/tag/v0.7.3); this repository at `63c9cf6`; the same runners and settings as 0.7.1's below (GitHub-hosted, 4 cores, 16 GB: `ubuntu-24.04`, and `ubuntu-24.04-arm` inside a container capped at 8 GB of memory and swap), `HISTORY=0 TAIL=64 LAST_DAY=10000` and the settings below; each run's whole output is in `results/0.7.3-plant-*-64.txt`:
 
 | Run | `TAGS` | `SEAL_EVERY` | Runner |
 |---|---|---|---|
@@ -66,7 +66,7 @@ Server memory over the week, in its steps of 64 windows (MB; peak so far in brac
 
 Release [v0.7.1](https://github.com/vajradb/vajradb/releases/tag/v0.7.1); this repository at `2d1840b`; GitHub-hosted runners for public repositories (4 cores, 16 GB): `ubuntu-24.04`, and `ubuntu-24.04-arm` inside a container capped at 8 GB of memory and swap. The plant profile (SPEC.md), seed 1, written through a running server one window of 600 s a seal, the server's `--seal-every` shortened to the interval below; then a year of one one-second tag loaded beside it, the queries each asked 5 times, and the answers checked.
 
-Settings: `HISTORY=0 TAIL=64 LAST_DAY=10000` (the rest default) and:
+Settings: `HISTORY=0 TAIL=64 LAST_DAY=10000` (the rest default) and the settings below; each run's whole output is in `results/0.7.1-plant-*-64.txt`:
 
 | Run | `TAGS` | `SEAL_EVERY` | Runner |
 |---|---|---|---|
