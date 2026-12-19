@@ -39,7 +39,7 @@ Each kind of run, a row per release, newest first; each release's page has the w
 | [0.7.2](0.7.2/README.md) | 1,315 / 2,370 MB | 63.1 / 439 ms | 344 / 439 ms | 8.4 s | 1.9 M readings/s | 0.65 | 1.3 s | 163 ms |
 | [0.7.1](0.7.1/README.md) | 1,712 / 3,311 MB | 609 / 2,439 ms | 618 / 2,439 ms | 11.0 s | 1.4 M readings/s | 0.73 | 2.9 s | 498 ms |
 
-## A week of 10^6 tags, one machine
+## A week of 10^6 tags, one 24-core machine, tmpfs
 
 | Release | Memory, mean / peak | Writes, 99th percentile / worst | During a seal, 99th percentile / worst | Seals, mean | Writing | Bytes a reading | Opening | `/wide` |
 |---|---|---|---|---|---|---|---|---|
@@ -47,7 +47,7 @@ Each kind of run, a row per release, newest first; each release's page has the w
 | [0.7.3](0.7.3/README.md) | 1,721 / 4,533 MB | 23.1 / 141 ms | 23.5 / 109 ms | 6.0 s | 7.1 M readings/s | 0.37 | 6.2 s | 915 ms |
 | [0.7.2](0.7.2/README.md) | 2,161 / 4,487 MB | 36.4 / 400 ms | 224 / 400 ms | 6.2 s | 7.5 M readings/s | 0.37 | 2.5 s | 456 ms |
 
-## A week of 10^6 tags, a rented 8-vCPU server
+## A week of 10^6 tags, a rented 8-vCPU server, SSD
 
 | Release | Memory, mean / peak | Writes, 99th percentile / worst | During a seal, 99th percentile / worst | Seals, mean | Writing | Bytes a reading | Opening | `/wide` |
 |---|---|---|---|---|---|---|---|---|

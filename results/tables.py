@@ -21,8 +21,8 @@ import os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 HOSTED = [('1e4', '10^4'), ('1e5', '10^5'), ('1e6', '10^6, x86_64'), ('1e6-arm-8g', '10^6, ARM, 8 GB cap')]
-RUNS = [(f'hosted-{c}-64', f'Hosted, {n}, 64 seals') for c, n in HOSTED] + [('week-1e6', 'A week of 10^6 tags, one machine'),
-                                                                         ('week-1e6-ccx33', 'A week of 10^6 tags, a rented 8-vCPU server')]
+RUNS = [(f'hosted-{c}-64', f'Hosted, {n}, 64 seals') for c, n in HOSTED] + [('week-1e6', 'A week of 10^6 tags, one 24-core machine, tmpfs'),
+                                                                         ('week-1e6-ccx33', 'A week of 10^6 tags, a rented 8-vCPU server, SSD')]
 
 
 def key(v):
