@@ -1,0 +1,36 @@
+# plant/run.sh, release v0.7.5, run https://github.com/vajradb/vajradb-benchmarks/actions/runs/50473305874
+# runner ubuntu-24.04; TAGS=10000 DEFINE=server HISTORY=135 TAIL=27 LAST_DAY=10000 (the rest default)
+vajradb-cli 0.7.5
+bound: dev 0.2 step 0.01 (plant profile)
+10001 tags' settings set, 10001 of them new
+define: 0.22 s (settings --server), catalog.redb 2232320 bytes
+32400000 readings of 10000 tags from 4 files
+offline, 135 windows: 11.5 s, 2810061 readings a second from 4 parts
+6480000 readings from 4 files
+through the server, 27 windows: 4.4 s, 1469388 readings a second from 4 parts
+seals: none while writing
+memory while writing: mean 95 MB, peak 200 MB (VmRSS, 6 samples a second apart)
+write latency, a reading of one tag every 0.1 s (POST /points):
+  all: 45 writes, median 4.3 ms, 99th percentile 23.1 ms, worst 23.1 ms
+  sent while a seal ran: no writes
+disk: directory 16910448 bytes (archive/ 14678128, catalog.redb 2232320), 0.435 bytes a reading
+opening: 0.03 s to listening, memory then 40 MB
+1 tags' settings set, 1 of them new
+31536000 readings of 1 tags from 1 files
+offline, 52560 windows of a one-second tag: 25.3 s, 1247468 readings a second from 1 parts
+queries, 5 each (tag 0 over its 162 windows; /plot, /time-weighted and /stats over 52560 windows of second/a000/u00/t00):
+  /browse, the root        median      0.2 ms, worst      0.7 ms
+  /browse, a unit          median      0.3 ms, worst      0.3 ms
+  /tags?search= 1 in 10^4  median      0.2 ms, worst      0.4 ms
+  /tags?search= none       median      0.2 ms, worst      0.3 ms
+  /recorded                median      1.2 ms, worst      3.5 ms
+  /interpolated            median      1.1 ms, worst      1.1 ms
+  /wide, 100 tags          median     32.2 ms, worst    160.4 ms
+  /plot                    median     82.2 ms, worst     87.4 ms
+  /time-weighted           median      0.2 ms, worst      0.4 ms
+  /stats                   median     83.7 ms, worst     84.0 ms
+memory after the queries: 47 MB
+check: 1000 tags over the whole history
+checked 1000 tags, 3888000 readings against 945990 stored points: 0 outside their bound
+check: 10000 tags over the last day
+checked 10000 tags, 34560918 readings against 9453466 stored points: 0 outside their bound

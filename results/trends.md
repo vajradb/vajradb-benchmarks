@@ -7,6 +7,7 @@ Each kind of run, a row per release, newest first; each release's page has the w
 
 | Release | Memory, mean / peak | Writes, 99th percentile / worst | During a seal, 99th percentile / worst | Seals, mean | Writing | Bytes a reading | Opening | `/wide` |
 |---|---|---|---|---|---|---|---|---|
+| [0.7.5](0.7.5/README.md) | 63 / 167 MB | 3.1 / 6.8 ms | 1.1 / 1.1 ms | 0.12 s | 1.9 M readings/s | 0.50 | 0.01 s | 10.5 ms |
 | [0.7.4](0.7.4/README.md) | 64 / 169 MB | 3.4 / 11.3 ms | 1.8 / 1.8 ms | 0.12 s | 1.9 M readings/s | 0.50 | 0.01 s | 11.1 ms |
 | [0.7.3](0.7.3/README.md) | 70 / 146 MB | 6.4 / 210 ms | 1.8 / 17.8 ms | 0.16 s | 1.2 M readings/s | 0.50 | 0.03 s | 74.1 ms |
 | [0.7.2](0.7.2/README.md) | 120 / 219 MB | 12.4 / 552 ms | 17.5 / 17.5 ms | 0.12 s | 1.5 M readings/s | 0.50 | 0.03 s | 30.4 ms |
@@ -16,6 +17,7 @@ Each kind of run, a row per release, newest first; each release's page has the w
 
 | Release | Memory, mean / peak | Writes, 99th percentile / worst | During a seal, 99th percentile / worst | Seals, mean | Writing | Bytes a reading | Opening | `/wide` |
 |---|---|---|---|---|---|---|---|---|
+| [0.7.5](0.7.5/README.md) | 139 / 397 MB | 18.8 / 149 ms | 21.1 / 149 ms | 1.1 s | 1.4 M readings/s | 0.47 | 0.03 s | 16.1 ms |
 | [0.7.4](0.7.4/README.md) | 140 / 450 MB | 10.1 / 21.2 ms | 3.6 / 6.7 ms | 1.1 s | 1.3 M readings/s | 0.47 | 0.03 s | 16.8 ms |
 | [0.7.3](0.7.3/README.md) | 165 / 433 MB | 6.4 / 11.3 ms | 1.4 / 4.9 ms | 0.80 s | 2.1 M readings/s | 0.47 | 0.05 s | 50.0 ms |
 | [0.7.2](0.7.2/README.md) | 400 / 738 MB | 22.8 / 75.2 ms | 27.8 / 36.0 ms | 1.0 s | 1.4 M readings/s | 0.47 | 0.05 s | 54.0 ms |
@@ -25,6 +27,7 @@ Each kind of run, a row per release, newest first; each release's page has the w
 
 | Release | Memory, mean / peak | Writes, 99th percentile / worst | During a seal, 99th percentile / worst | Seals, mean | Writing | Bytes a reading | Opening | `/wide` |
 |---|---|---|---|---|---|---|---|---|
+| [0.7.5](0.7.5/README.md) | 1,292 / 2,643 MB | 21.2 / 353 ms | 24.5 / 87.9 ms | 13.8 s | 1.1 M readings/s | 0.73 | 0.84 s | 129 ms |
 | [0.7.4](0.7.4/README.md) | 1,018 / 2,490 MB | 198 / 862 ms | 184 / 862 ms | 9.4 s | 1.3 M readings/s | 0.73 | 0.66 s | 95.8 ms |
 | [0.7.3](0.7.3/README.md) | 1,185 / 2,354 MB | 16.5 / 620 ms | 17.9 / 59.0 ms | 7.7 s | 1.8 M readings/s | 0.63 | 1.4 s | 116 ms |
 | [0.7.2](0.7.2/README.md) | 1,345 / 2,688 MB | 205 / 912 ms | 387 / 663 ms | 9.4 s | 1.3 M readings/s | 0.74 | 3.4 s | 394 ms |
@@ -34,6 +37,7 @@ Each kind of run, a row per release, newest first; each release's page has the w
 
 | Release | Memory, mean / peak | Writes, 99th percentile / worst | During a seal, 99th percentile / worst | Seals, mean | Writing | Bytes a reading | Opening | `/wide` |
 |---|---|---|---|---|---|---|---|---|
+| [0.7.5](0.7.5/README.md) | 1,023 / 2,231 MB | 16.6 / 184 ms | 9.1 / 47.6 ms | 9.8 s | 1.8 M readings/s | 0.65 | 0.27 s | 32.9 ms |
 | [0.7.4](0.7.4/README.md) | 1,010 / 2,081 MB | 14.9 / 156 ms | 10.8 / 55.6 ms | 9.8 s | 1.8 M readings/s | 0.65 | 0.28 s | 32.2 ms |
 | [0.7.3](0.7.3/README.md) | 1,232 / 2,568 MB | 17.3 / 177 ms | 15.2 / 94.2 ms | 9.6 s | 1.8 M readings/s | 0.75 | 4.2 s | 686 ms |
 | [0.7.2](0.7.2/README.md) | 1,315 / 2,370 MB | 63.1 / 439 ms | 344 / 439 ms | 8.4 s | 1.9 M readings/s | 0.65 | 1.3 s | 163 ms |
