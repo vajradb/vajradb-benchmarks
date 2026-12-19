@@ -43,6 +43,16 @@ Everything the run prints is also in `run.log` in `WORK`, beside `samples.txt` (
 
 The `plant` workflow runs it on a GitHub-hosted runner from a published release: Actions, **plant**, **Run workflow**, with the release's tag and the settings above. `runner` picks an x86_64 or an ARM runner (`ubuntu-24.04-arm`), and `memory` runs the whole benchmark in a container capped at that much memory and swap (`8g`, say). Its summary is the run's output. A hosted runner's job stops after 6 hours: run 64 seals there, and a week on a machine of your own. Twenty trillion readings are `TAGS=10000000 HISTORY=83349` (SPEC.md, How many), which takes about 7 TB of disk and, at the rates measured so far, one to two weeks on a 16-core machine.
 
+## Disk per tag
+
+[`disk/run.sh`](disk/run.sh) measures what one-second tags (the profile `second` of SPEC.md) take on disk, with released binaries: `TAGS` tags for `DAYS` days, stored to the bound `vajradb-cli suggest` proposes and losslessly, each loaded offline with `vajradb-cli import --dir --parallel` and written through a running server a window per seal. It prints each data directory's size (`du`), bytes a reading and MB a tag a year, then checks every reading of the bounded directories against its bound:
+
+```sh
+VAJRADB_BIN=/path/to/release TAGS=1000 DAYS=7 WORK=/tmp/disk disk/run.sh
+```
+
+The user guide's sizing page plans with these figures. With few tags a directory is small enough that its fixed costs show, so use a thousand tags or more.
+
 ## On a machine of your own
 
 [`plant/remote.sh`](plant/remote.sh) runs `run.sh` on another machine over SSH, for runs longer than a hosted runner allows. Rent or set up the machine yourself (Linux with glibc 2.34 or later), unpack a release for its architecture here, and:

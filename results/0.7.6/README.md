@@ -1,6 +1,6 @@
 # 0.7.6
 
-Release [v0.7.6](https://github.com/vajradb/vajradb/releases/tag/v0.7.6). Each run's whole output is beside this page. 0.7.6 stores `swinging_door` tags in less disk and bounds a server's memory when readings arrive faster than it seals them; it has no week of its own yet, so [0.7.4's](../0.7.4/README.md) stands for it.
+Release [v0.7.6](https://github.com/vajradb/vajradb/releases/tag/v0.7.6). Each run's whole output is beside this page. 0.7.6 stores `swinging_door` tags in less disk and bounds a server's memory when readings arrive faster than it seals them; it has no week of its own yet, so [0.7.4's](../0.7.4/README.md) stands for it. Its disk per tag is measured below.
 
 ## The plant profile over 64 seals, 2026-12-19
 
@@ -54,3 +54,16 @@ Query times are medians; hosted runners share their machines, so a query's time 
 <!-- end -->
 
 0.7.6's changes hardly touch these runs: at the plant profile's rates a seal holds a few readings a tag, so tags keep about 0.3% fewer points (4,172,337 against 4,183,886 in the 10,000 tags checked at 10^6), and no seal comes early. The rest moved within what one hosted run varies from the next, but for the ARM run at 10^6: right after its writing its directory was the size 0.7.5's was (0.90 bytes a reading against 0.91), but where it was measured again, after the queries, the server had done less of the reorganising of stored files that follows writing than 0.7.5's run had (0.75 bytes a reading against 0.65), and its opening (0.60 s) and `/wide` (89 ms) came before it had caught up.
+
+## Disk per tag, 2026-12-19
+
+[`disk/run.sh`](../../disk/run.sh) with `TAGS=1000 DAYS=7`: a thousand one-second tags for a week, 604,800,000 readings, on one 24-core x86_64 machine with the data directories in memory (tmpfs). Output: [disk-1e3-7d.txt](disk-1e3-7d.txt).
+
+| | Offline (`import --dir --parallel`) | Through a server, right after its seals |
+|---|---|---|
+| Stored to a bound (`dev` 0.2, as `suggest` proposes) | 0.025 bytes a reading, 0.78 MB a tag a year | 0.010 bytes a reading, 0.32 MB a tag a year |
+| Lossless | 0.805 bytes a reading, 25.4 MB a tag a year | 1.139 bytes a reading, 35.9 MB a tag a year |
+| The tags (`catalog.redb`) | 0.3 KB a tag | 0.3 KB a tag |
+| Readings checked, outside their bound | 604.8 M, 0 | 604.8 M, 0 |
+
+The user guide's [sizing page](https://vajradb.github.io/docs/user/sizing/) takes the larger of each row. The bound checks were run after the sizes with the same `plant check` the script now ends with.
