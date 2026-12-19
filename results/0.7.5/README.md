@@ -63,16 +63,16 @@ Nine days of the plant profile (135 windows) loaded offline with `vajradb-cli im
 VAJRADB_BIN=<the release's directory> TAGS=10000 DEFINE=server HISTORY=135 TAIL=27 LAST_DAY=10000 plant/run.sh
 ```
 
-| | 10^4 | 10^5 |
-|---|---|---|
-| Run | [50473305874](https://github.com/vajradb/vajradb-benchmarks/actions/runs/50473305874) | [50473308489](https://github.com/vajradb/vajradb-benchmarks/actions/runs/50473308489) |
-| Defining the tags through the server (`settings --server`) | 0.22 s | 2.4 s |
-| Loading 135 windows offline | 2.8 M readings/s (11.5 s) | 3.1 M readings/s (105 s) |
-| Writing 27 windows through the server | 1.5 M readings/s (4.4 s) | 1.5 M readings/s (43 s) |
-| Server memory while writing, mean / peak | 95 / 200 MB | 575 / 1,994 MB |
-| Data directory at the end, and bytes a reading | 17 MB, 0.44 | 164 MB, 0.42 |
-| Opening: to listening, memory then | 0.03 s, 40 MB | 0.10 s, 43 MB |
-| Readings checked, outside their bound | 38.4 M, 0 | 38.4 M, 0 |
-| Output | [history-1e4.txt](history-1e4.txt) | [history-1e5.txt](history-1e5.txt) |
+| | 10^4 | 10^5 | 10^6, a seal every 30 s |
+|---|---|---|---|
+| Run | [50473305874](https://github.com/vajradb/vajradb-benchmarks/actions/runs/50473305874) | [50473308489](https://github.com/vajradb/vajradb-benchmarks/actions/runs/50473308489) | [50477360467](https://github.com/vajradb/vajradb-benchmarks/actions/runs/50477360467) |
+| Defining the tags through the server (`settings --server`) | 0.22 s | 2.4 s | 20.5 s |
+| Loading 135 windows offline | 2.8 M readings/s (11.5 s) | 3.1 M readings/s (105 s) | 4.5 M readings/s (714 s) |
+| Writing 27 windows through the server | 1.5 M readings/s (4.4 s) | 1.5 M readings/s (43 s) | 1.9 M readings/s (12.7 s a window) |
+| Server memory while writing, mean / peak | 95 / 200 MB | 575 / 1,994 MB | 1,011 / 2,212 MB |
+| Data directory at the end, and bytes a reading | 17 MB, 0.44 | 164 MB, 0.42 | 2.05 GB, 0.53 |
+| Opening: to listening, memory then | 0.03 s, 40 MB | 0.10 s, 43 MB | 1.2 s, 74 MB |
+| Readings checked, outside their bound | 38.4 M, 0 | 38.4 M, 0 | 38.4 M, 0 |
+| Output | [history-1e4.txt](history-1e4.txt) | [history-1e5.txt](history-1e5.txt) | [history-1e6.txt](history-1e6.txt) |
 
-The run at 10^6 tags did not finish on a hosted runner: it ended after writing through the server, as the server stopped (not looked into yet).
+At 10^6 tags the 27 windows are written one per seal of 30 s (`SEAL_EVERY=30`), as a plant sends them over hours. Written as fast as they go, with no seal between them, the run at 10^6 ([50473310951](https://github.com/vajradb/vajradb-benchmarks/actions/runs/50473310951)) ended as the server stopped after writing, before its figures were printed.

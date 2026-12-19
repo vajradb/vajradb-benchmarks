@@ -1,0 +1,40 @@
+# plant/run.sh, release v0.7.5, run https://github.com/vajradb/vajradb-benchmarks/actions/runs/50477360467
+# runner ubuntu-24.04; TAGS=1000000 DEFINE=server HISTORY=135 TAIL=27 SEAL_EVERY=30 LAST_DAY=10000 (the rest default)
+vajradb-cli 0.7.5
+bound: dev 0.2 step 0.01 (plant profile)
+1000001 tags' settings set, 1000001 of them new
+define: 20.48 s (settings --server), catalog.redb 281296896 bytes
+3240000000 readings of 1000000 tags from 4 files
+offline, 135 windows: 713.5 s, 4540931 readings a second from 4 parts
+through the server, 27 windows, one each 30 s seal
+  27 windows: memory 238 MB (peak so far 2212 MB), directory 2050529304 bytes (archive/ 1769229168, catalog.redb 281296896), 0.527 bytes a reading
+writing: 12.68 s a window on average, 1893270 readings a second
+server CPU while writing: 1.59 cores on average
+windows whose writing took longer than the interval: 0 of 27
+windows that waited past their interval for a seal: 3 of 27, the longest 8.85921 s more
+seals: 27, 7.94 s on average, the longest 9.02 s, 0 longer than the interval
+memory while writing: mean 1011 MB, peak 2212 MB (VmRSS, 498 samples a second apart)
+write latency, a reading of one tag every 0.1 s (POST /points):
+  all: 8181 writes, median 1.0 ms, 99th percentile 16.1 ms, worst 161.8 ms
+  sent while a seal ran: 2143 writes, median 0.9 ms, 99th percentile 22.8 ms, worst 59.2 ms
+disk: directory 2050535480 bytes (archive/ 1769238584, catalog.redb 281296896), 0.527 bytes a reading
+opening: 1.20 s to listening, memory then 74 MB
+1 tags' settings set, 1 of them new
+31536000 readings of 1 tags from 1 files
+offline, 52560 windows of a one-second tag: 17.7 s, 1777678 readings a second from 1 parts
+queries, 5 each (tag 0 over its 162 windows; /plot, /time-weighted and /stats over 52560 windows of second/a000/u00/t00):
+  /browse, the root        median      0.3 ms, worst      1.5 ms
+  /browse, a unit          median      0.2 ms, worst      0.3 ms
+  /tags?search= 1 in 10^4  median      1.9 ms, worst      3.2 ms
+  /tags?search= none       median      0.2 ms, worst      0.2 ms
+  /recorded                median      3.4 ms, worst     13.7 ms
+  /interpolated            median      3.3 ms, worst      3.3 ms
+  /wide, 100 tags          median    101.7 ms, worst    802.6 ms
+  /plot                    median     61.7 ms, worst     65.9 ms
+  /time-weighted           median      0.2 ms, worst      0.4 ms
+  /stats                   median     64.5 ms, worst     67.6 ms
+memory after the queries: 82 MB
+check: 1000 tags over the whole history
+checked 1000 tags, 3888000 readings against 985019 stored points: 0 outside their bound
+check: 10000 tags over the last day
+checked 10000 tags, 34559784 readings against 9644244 stored points: 0 outside their bound
