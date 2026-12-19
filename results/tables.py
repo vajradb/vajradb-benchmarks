@@ -3,7 +3,8 @@
 
 Each release has a folder, results/<release>/, holding each run's whole output (hosted-1e4-64.txt,
 hosted-1e5-64.txt, hosted-1e6-64.txt, hosted-1e6-arm-8g-64.txt from the hosted runs; week-1e6.txt
-from a week) and a README.md written by hand around generated blocks. A block starts with one of
+from a week; week-1e6-ccx33.txt from a week on a rented server) and a README.md written by hand
+around generated blocks. A block starts with one of
 these lines and runs to <!-- end -->, and is replaced on each run:
 
   <!-- table hosted 0.7.3 -->           a release's hosted runs
@@ -20,7 +21,8 @@ import os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 HOSTED = [('1e4', '10^4'), ('1e5', '10^5'), ('1e6', '10^6, x86_64'), ('1e6-arm-8g', '10^6, ARM, 8 GB cap')]
-RUNS = [(f'hosted-{c}-64', f'Hosted, {n}, 64 seals') for c, n in HOSTED] + [('week-1e6', 'A week of 10^6 tags, one machine')]
+RUNS = [(f'hosted-{c}-64', f'Hosted, {n}, 64 seals') for c, n in HOSTED] + [('week-1e6', 'A week of 10^6 tags, one machine'),
+                                                                         ('week-1e6-ccx33', 'A week of 10^6 tags, a rented 8-vCPU server')]
 
 
 def key(v):
@@ -37,8 +39,10 @@ def parse(release, run):
         return None
     t = open(path).read()
 
-    def g(p, conv=float):
+    def g(p, conv=float, need=True):
         m = re.search(p, t)
+        if not m and not need:
+            return (None,)
         if not m:
             sys.exit(f'{path}: no line matching {p!r}')
         return tuple(conv(x) for x in m.groups())
@@ -57,7 +61,8 @@ def parse(release, run):
     d['open'], d['openmb'] = g(r'opening: ([\d.]+) s to listening, memory then (\d+) MB')
     d['openmb'] = int(d['openmb'])
     d['q'] = {k.strip(): float(v) for k, v in re.findall(r'\n  (/[^\n]*?)\s+median\s+([\d.]+) ms', t)}
-    d['after'], = g(r'memory after the queries: (\d+) MB', int)
+    # A run stopped before its queries has none of the lines from here on.
+    d['after'], = g(r'memory after the queries: (\d+) MB', int, need=False)
     checked = re.findall(r'checked \d+ tags, (\d+) readings .*: (\d+) outside', t)
     d['checked'] = sum(int(r) for r, _ in checked)
     d['outside'] = sum(int(o) for _, o in checked)
@@ -78,6 +83,8 @@ def lat(t):
 
 
 def q(d, *names):
+    if not all(n in d['q'] for n in names):
+        return '—'
     return ' / '.join(ms(d['q'][n]) for n in names) + ' ms'
 
 
@@ -97,8 +104,8 @@ def rows(D, windows):
         (f"`/recorded` / `/interpolated`, tag 0's {windows} windows", lambda d: q(d, '/recorded', '/interpolated')),
         ('`/wide`, 100 tags', lambda d: q(d, '/wide, 100 tags')),
         ('A year of a one-second tag: `/plot` / `/time-weighted` / `/stats`', lambda d: q(d, '/plot', '/time-weighted', '/stats')),
-        ('Memory after the queries', lambda d: f"{d['after']} MB"),
-        ('Readings checked, outside their bound', lambda d: f"{d['checked'] / 1e6:.1f} M, {d['outside']}"),
+        ('Memory after the queries', lambda d: f"{d['after']} MB" if d['after'] else '—'),
+        ('Readings checked, outside their bound', lambda d: f"{d['checked'] / 1e6:.1f} M, {d['outside']}" if d['checked'] else '—'),
     ]
 
 
@@ -131,8 +138,8 @@ CHANGE = [
     ('Writing', lambda a, b: f"{a['rate'] / 1e6:.1f} → {b['rate'] / 1e6:.1f} M readings/s"),
     ('Bytes a reading at the end', lambda a, b: f"{a['bpr']:.2f} → {b['bpr']:.2f}"),
     ('Opening: to listening', lambda a, b: f"{s(a['open'])} → {s(b['open'])}"),
-    ('`/wide`, 100 tags', lambda a, b: f"{ms(a['q']['/wide, 100 tags'])} → {ms(b['q']['/wide, 100 tags'])} ms"),
-    ('Memory after the queries', lambda a, b: f"{a['after']:,} → {b['after']:,} MB"),
+    ('`/wide`, 100 tags', lambda a, b: f"{q(a, '/wide, 100 tags')[:-3]} → {q(b, '/wide, 100 tags')}" if '/wide, 100 tags' in b['q'] else '—'),
+    ('Memory after the queries', lambda a, b: f"{a['after']:,} → {b['after']:,} MB" if b['after'] else '—'),
 ]
 
 
@@ -176,7 +183,8 @@ def release_lines():
         title = re.search(r'^# (.*)', page, re.M).group(1)
         has = lambda run: os.path.exists(os.path.join(HERE, r, run + '.txt'))
         runs = (['hosted runs of 64 seals at 10^4 to 10^6 tags'] if has('hosted-1e6-64') else []) + \
-            (['a week of 10^6 tags'] if has('week-1e6') else [])
+            (['a week of 10^6 tags'] if has('week-1e6') else []) + \
+            (['a week of 10^6 tags on a rented server'] if has('week-1e6-ccx33') else [])
         L.append(f'- [{title}](results/{r}/README.md): ' + ', '.join(runs) + '.')
     return L
 

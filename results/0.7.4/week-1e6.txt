@@ -1,0 +1,33 @@
+vajradb-cli 0.7.4
+bound: dev 0.2 step 0.01 (plant profile)
+1000001 tags' settings set, 1000001 of them new
+define: 9.68 s (settings --dir), catalog.redb 280408064 bytes
+through the server, 1008 windows, one each 15 s seal
+  64 windows: memory 732 MB (peak so far 2336 MB), directory 1389287376 bytes (archive/ 1108876144, catalog.redb 280408064), 0.904 bytes a reading
+  128 windows: memory 720 MB (peak so far 2352 MB), directory 1965147188 bytes (archive/ 1684735776, catalog.redb 280408064), 0.640 bytes a reading
+  192 windows: memory 626 MB (peak so far 2397 MB), directory 2519426072 bytes (archive/ 2239014552, catalog.redb 280408064), 0.547 bytes a reading
+  256 windows: memory 786 MB (peak so far 2510 MB), directory 3080417452 bytes (archive/ 2800005500, catalog.redb 280408064), 0.501 bytes a reading
+  320 windows: memory 363 MB (peak so far 2549 MB), directory 3512903836 bytes (archive/ 3232491668, catalog.redb 280408064), 0.457 bytes a reading
+  384 windows: memory 585 MB (peak so far 2549 MB), directory 4002941752 bytes (archive/ 3675967304, catalog.redb 280408064), 0.434 bytes a reading
+  448 windows: memory 714 MB (peak so far 2732 MB), directory 4525674548 bytes (archive/ 4164857868, catalog.redb 280408064), 0.421 bytes a reading
+  512 windows: memory 1004 MB (peak so far 3077 MB), directory 5147244428 bytes (archive/ 4610498820, catalog.redb 280408064), 0.419 bytes a reading
+  576 windows: memory 1547 MB (peak so far 3237 MB), directory 6006905784 bytes (archive/ 5312712088, catalog.redb 280408064), 0.435 bytes a reading
+  640 windows: memory 1305 MB (peak so far 3417 MB), directory 6490028900 bytes (archive/ 5633586852, catalog.redb 280408064), 0.423 bytes a reading
+  704 windows: memory 1373 MB (peak so far 3617 MB), directory 7197466856 bytes (archive/ 6341024616, catalog.redb 280408064), 0.426 bytes a reading
+  768 windows: memory 1802 MB (peak so far 3617 MB), directory 7619455804 bytes (archive/ 6763013348, catalog.redb 280408064), 0.413 bytes a reading
+  832 windows: memory 2457 MB (peak so far 3617 MB), directory 8088905492 bytes (archive/ 7232462832, catalog.redb 280408064), 0.405 bytes a reading
+  896 windows: memory 2347 MB (peak so far 3617 MB), directory 8543085804 bytes (archive/ 7686642916, catalog.redb 280408064), 0.397 bytes a reading
+  960 windows: memory 691 MB (peak so far 3617 MB), directory 8647419664 bytes (archive/ 8367008612, catalog.redb 280408064), 0.375 bytes a reading
+  1008 windows: memory 966 MB (peak so far 3617 MB), directory 8970454292 bytes (archive/ 8690043060, catalog.redb 280408064), 0.371 bytes a reading
+writing: 3.57 s a window on average, 6718806 readings a second
+server CPU while writing: 2.40 cores on average
+windows whose writing took longer than the interval: 0 of 1008
+windows that waited past their interval for a seal: 15 of 1008, the longest 6.47855 s more
+seals: 1009, 6.39 s on average, the longest 9.76 s, 0 longer than the interval
+memory while writing: mean 1502 MB, peak 3617 MB (VmRSS, 10738 samples a second apart)
+write latency, a reading of one tag every 0.1 s (POST /points):
+  all: 151247 writes, median 1.1 ms, 99th percentile 26.0 ms, worst 115.4 ms
+  sent while a seal ran: 64445 writes, median 1.0 ms, 99th percentile 27.1 ms, worst 84.6 ms
+disk: directory 8967243976 bytes (archive/ 8686840008, catalog.redb 280403968), 0.371 bytes a reading
+opening: 0.91 s to listening, memory then 74 MB
+1 tags' settings set, 1 of them new
