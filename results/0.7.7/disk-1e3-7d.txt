@@ -1,0 +1,18 @@
+# disk/run.sh, release v0.7.7, on one 24-core x86_64 machine, the data directories in memory (tmpfs)
+# TAGS=1000 DAYS=7 (the rest default)
+vajradb-cli 0.7.7
+1000 one-second tags, 7 day(s), 604800000 readings; bound: dev 0.2 step 0.01
+bounded:
+  offline, combined: directory 9431884 bytes (archive/ 9149260, catalog.redb 282624)
+    readings: 0.015 bytes a reading, 0.48 MB a tag a year; catalog: 0.3 KB a tag
+  through a server, right after its seals: directory 6711848 bytes (archive/ 6429224, catalog.redb 282624)
+    readings: 0.011 bytes a reading, 0.34 MB a tag a year; catalog: 0.3 KB a tag
+  readings right after the seals / combined: 0.7 times
+lossless:
+  offline, combined: directory 487131740 bytes (archive/ 486849116, catalog.redb 282624)
+    readings: 0.805 bytes a reading, 25.39 MB a tag a year; catalog: 0.3 KB a tag
+  through a server, right after its seals: directory 689147948 bytes (archive/ 688865324, catalog.redb 282624)
+    readings: 1.139 bytes a reading, 35.92 MB a tag a year; catalog: 0.3 KB a tag
+  readings right after the seals / combined: 1.4 times
+check bounded-offline: checked 1000 tags, 604800000 readings against 4040897 stored points in 8.8 s: 0 readings outside their bound, in 0 tags
+check bounded-server: checked 1000 tags, 604800000 readings against 3082519 stored points in 10.0 s: 0 readings outside their bound, in 0 tags
