@@ -2,7 +2,7 @@
 """Rewrites the generated tables in the results pages from the runs' outputs.
 
 Each release has a folder, results/<release>/, holding each run's whole output (hosted-1e4-64.txt,
-hosted-1e5-64.txt, hosted-1e6-64.txt, hosted-1e6-arm-8g-64.txt from the hosted runs; week-1e6.txt
+hosted-1e5-64.txt, hosted-1e6-64.txt, hosted-1e5-arm-8g-64.txt, hosted-1e6-arm-8g-64.txt from the hosted runs; week-1e6.txt
 from a week; week-1e6-ccx33.txt from a week on a rented server) and a README.md written by hand
 around generated blocks. A block starts with one of
 these lines and runs to <!-- end -->, and is replaced on each run:
@@ -20,7 +20,7 @@ import os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-HOSTED = [('1e4', '10^4'), ('1e5', '10^5'), ('1e6', '10^6, x86_64'), ('1e6-arm-8g', '10^6, ARM, 8 GB cap')]
+HOSTED = [('1e4', '10^4'), ('1e5', '10^5'), ('1e6', '10^6, x86_64'), ('1e5-arm-8g', '10^5, ARM, 8 GB cap'), ('1e6-arm-8g', '10^6, ARM, 8 GB cap')]
 RUNS = [(f'hosted-{c}-64', f'Hosted, {n}, 64 seals') for c, n in HOSTED] + [('week-1e6', 'A week of 10^6 tags, one 24-core machine, tmpfs'),
                                                                          ('week-1e6-ccx33', 'A week of 10^6 tags, a rented 8-vCPU server, SSD')]
 
@@ -117,8 +117,11 @@ def grid(head, D, R):
 
 def table(kind, release):
     if kind == 'hosted':
-        D = [parse(release, f'hosted-{c}-64') for c, _ in HOSTED]
-        return grid([''] + [n for _, n in HOSTED], D, rows(D, D[0]['windows']))
+        # Releases before a run was added have no file for it: their table leaves its column out.
+        cols = [(parse(release, f'hosted-{c}-64'), n) for c, n in HOSTED]
+        cols = [(d, n) for d, n in cols if d]
+        D = [d for d, _ in cols]
+        return grid([''] + [n for _, n in cols], D, rows(D, D[0]['windows']))
     d = parse(release, kind)
     L = grid(['', '10^6, a week'], [d], rows([d], f"{d['windows']:,}"))
     steps = ', '.join(f'{int(m):,} ({int(p):,})' for m, p in d['steps'])
@@ -145,6 +148,8 @@ CHANGE = [
 
 def change(kind, old, new):
     runs = [(f'hosted-{c}-64', n) for c, n in HOSTED] if kind == 'hosted' else [(kind, 'a week of 10^6 tags')]
+    # A run the older release did not have is left out of its change.
+    runs = [(r, n) for r, n in runs if parse(old, r) and parse(new, r)]
     A = [parse(old, r) for r, _ in runs]
     B = [parse(new, r) for r, _ in runs]
     L = ['| ' + ' | '.join([f'{old} → {new}'] + [n for _, n in runs]) + ' |', '|' + '---|' * (len(runs) + 1)]

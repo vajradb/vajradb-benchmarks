@@ -36,6 +36,12 @@ Each kind of run, a row per release, newest first; each release's page has the w
 | [0.7.2](0.7.2/README.md) | 1,345 / 2,688 MB | 205 / 912 ms | 387 / 663 ms | 9.4 s | 1.3 M readings/s | 0.74 | 3.4 s | 394 ms |
 | [0.7.1](0.7.1/README.md) | 1,643 / 3,535 MB | 567 / 1,886 ms | 567 / 1,886 ms | 9.8 s | 1.6 M readings/s | 0.74 | 2.9 s | 377 ms |
 
+## Hosted, 10^5, ARM, 8 GB cap, 64 seals
+
+| Release | Memory, mean / peak | Writes, 99th percentile / worst | During a seal, 99th percentile / worst | Seals, mean | Writing | Bytes a reading | Opening | `/wide` |
+|---|---|---|---|---|---|---|---|---|
+| [0.7.6](0.7.6/README.md) | 132 / 398 MB | 6.8 / 29.0 ms | 3.1 / 7.6 ms | 0.88 s | 2.0 M readings/s | 0.46 | 0.03 s | 12.2 ms |
+
 ## Hosted, 10^6, ARM, 8 GB cap, 64 seals
 
 | Release | Memory, mean / peak | Writes, 99th percentile / worst | During a seal, 99th percentile / worst | Seals, mean | Writing | Bytes a reading | Opening | `/wide` |

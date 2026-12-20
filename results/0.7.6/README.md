@@ -4,34 +4,35 @@ Release [v0.7.6](https://github.com/vajradb/vajradb/releases/tag/v0.7.6). Each r
 
 ## The plant profile over 64 seals, 2026-12-19
 
-This repository at `b116417`; the same runners and settings as [0.7.4's](../0.7.4/README.md#the-plant-profile-over-64-seals-2026-12-19). Output: `hosted-*-64.txt`.
+This repository at `b116417`; the same runners and settings as [0.7.4's](../0.7.4/README.md#the-plant-profile-over-64-seals-2026-12-19). Output: `hosted-*-64.txt`. The run of 10^5 tags on ARM, capped at 8 GB, was added on 2026-12-20 and runs with each release from 0.7.7; earlier releases have none.
 
 | Run | `TAGS` | `SEAL_EVERY` | Runner | Output |
 |---|---|---|---|---|
 | [50536806759](https://github.com/vajradb/vajradb-benchmarks/actions/runs/50536806759) | 10,000 | 5 | `ubuntu-24.04` | [hosted-1e4-64.txt](hosted-1e4-64.txt) |
 | [50536809915](https://github.com/vajradb/vajradb-benchmarks/actions/runs/50536809915) | 100,000 | 10 | `ubuntu-24.04` | [hosted-1e5-64.txt](hosted-1e5-64.txt) |
 | [50536813355](https://github.com/vajradb/vajradb-benchmarks/actions/runs/50536813355) | 1,000,000 | 30 | `ubuntu-24.04` | [hosted-1e6-64.txt](hosted-1e6-64.txt) |
+| [50574185495](https://github.com/vajradb/vajradb-benchmarks/actions/runs/50574185495) | 100,000 | 10 | `ubuntu-24.04-arm`, `memory: 8g` | [hosted-1e5-arm-8g-64.txt](hosted-1e5-arm-8g-64.txt) |
 | [50536816977](https://github.com/vajradb/vajradb-benchmarks/actions/runs/50536816977) | 1,000,000 | 30 | `ubuntu-24.04-arm`, `memory: 8g` | [hosted-1e6-arm-8g-64.txt](hosted-1e6-arm-8g-64.txt) |
 
 <!-- table hosted 0.7.6 -->
-|  | 10^4 | 10^5 | 10^6, x86_64 | 10^6, ARM, 8 GB cap |
-|---|---|---|---|---|
-| Defining the tags (`settings --dir`) | 0.15 s | 1.7 s | 18.9 s | 18.4 s |
-| Writing through the server | 1.2 M readings/s (0.2 s a window), 0.1 cores | 1.3 M readings/s (1.9 s a window), 0.6 cores | 1.2 M readings/s (19.9 s a window), 2.1 cores | 1.9 M readings/s (12.9 s a window), 1.7 cores |
-| Windows that waited past their interval for a seal | 3 of 64, the longest 0.3 s more | 1 of 64, the longest 2.1 s more | 21 of 64, the longest 20.3 s more | 4 of 64, the longest 9.7 s more |
-| Server memory while writing, mean / peak | 64 / 136 MB | 138 / 395 MB | 1,177 / 2,636 MB | 1,025 / 2,254 MB |
-| Seals, mean / longest (`vajradb_seal_duration_seconds`) | 0.16 / 0.17 s, none longer than the interval | 1.1 / 1.1 s, none longer than the interval | 12.3 / 16.3 s, none longer than the interval | 9.7 / 10.1 s, none longer than the interval |
-| Write latency, median / 99th percentile / worst | 1.1 / 5.8 / 246 ms | 1.1 / 10.0 / 408 ms | 2.8 / 47.6 / 758 ms | 1.1 / 14.5 / 146 ms |
-| … of those sent while a seal ran | 1.1 / 1.6 / 1.6 ms | 1.0 / 3.2 / 8.6 ms | 1.1 / 46.6 / 370 ms | 1.0 / 12.2 / 102 ms |
-| Data directory at the end, and bytes a reading | 8 MB, 0.49 | 71 MB, 0.46 | 1.11 GB, 0.72 | 1.15 GB, 0.75 |
-| Opening: to listening, memory then | 0.01 s, 40 MB | 0.03 s, 42 MB | 0.77 s, 72 MB | 0.60 s, 71 MB |
-| `/browse`, the root / a unit | 0.2 / 0.3 ms | 0.3 / 0.4 ms | 0.4 / 0.4 ms | 0.4 / 0.3 ms |
-| `/tags?search=`, 1 tag in 10^4 / none | 0.2 / 0.2 ms | 0.6 / 0.3 ms | 2.5 / 0.3 ms | 2.2 / 0.2 ms |
-| `/recorded` / `/interpolated`, tag 0's 64 windows | 0.7 / 0.6 ms | 0.8 / 0.8 ms | 1.5 / 1.4 ms | 1.5 / 1.3 ms |
-| `/wide`, 100 tags | 17.0 ms | 18.4 ms | 109 ms | 89.4 ms |
-| A year of a one-second tag: `/plot` / `/time-weighted` / `/stats` | 25.6 / 0.2 / 25.1 ms | 26.7 / 0.3 / 27.9 ms | 24.2 / 0.3 / 24.8 ms | 22.5 / 0.3 / 21.6 ms |
-| Memory after the queries | 48 MB | 51 MB | 87 MB | 89 MB |
-| Readings checked, outside their bound | 16.9 M, 0 | 16.9 M, 0 | 16.9 M, 0 | 16.9 M, 0 |
+|  | 10^4 | 10^5 | 10^6, x86_64 | 10^5, ARM, 8 GB cap | 10^6, ARM, 8 GB cap |
+|---|---|---|---|---|---|
+| Defining the tags (`settings --dir`) | 0.15 s | 1.7 s | 18.9 s | 1.7 s | 18.4 s |
+| Writing through the server | 1.2 M readings/s (0.2 s a window), 0.1 cores | 1.3 M readings/s (1.9 s a window), 0.6 cores | 1.2 M readings/s (19.9 s a window), 2.1 cores | 2.0 M readings/s (1.2 s a window), 0.4 cores | 1.9 M readings/s (12.9 s a window), 1.7 cores |
+| Windows that waited past their interval for a seal | 3 of 64, the longest 0.3 s more | 1 of 64, the longest 2.1 s more | 21 of 64, the longest 20.3 s more | 1 of 64, the longest 1.8 s more | 4 of 64, the longest 9.7 s more |
+| Server memory while writing, mean / peak | 64 / 136 MB | 138 / 395 MB | 1,177 / 2,636 MB | 132 / 398 MB | 1,025 / 2,254 MB |
+| Seals, mean / longest (`vajradb_seal_duration_seconds`) | 0.16 / 0.17 s, none longer than the interval | 1.1 / 1.1 s, none longer than the interval | 12.3 / 16.3 s, none longer than the interval | 0.88 / 0.92 s, none longer than the interval | 9.7 / 10.1 s, none longer than the interval |
+| Write latency, median / 99th percentile / worst | 1.1 / 5.8 / 246 ms | 1.1 / 10.0 / 408 ms | 2.8 / 47.6 / 758 ms | 1.1 / 6.8 / 29.0 ms | 1.1 / 14.5 / 146 ms |
+| … of those sent while a seal ran | 1.1 / 1.6 / 1.6 ms | 1.0 / 3.2 / 8.6 ms | 1.1 / 46.6 / 370 ms | 1.0 / 3.1 / 7.6 ms | 1.0 / 12.2 / 102 ms |
+| Data directory at the end, and bytes a reading | 8 MB, 0.49 | 71 MB, 0.46 | 1.11 GB, 0.72 | 71 MB, 0.46 | 1.15 GB, 0.75 |
+| Opening: to listening, memory then | 0.01 s, 40 MB | 0.03 s, 42 MB | 0.77 s, 72 MB | 0.03 s, 41 MB | 0.60 s, 71 MB |
+| `/browse`, the root / a unit | 0.2 / 0.3 ms | 0.3 / 0.4 ms | 0.4 / 0.4 ms | 0.2 / 0.2 ms | 0.4 / 0.3 ms |
+| `/tags?search=`, 1 tag in 10^4 / none | 0.2 / 0.2 ms | 0.6 / 0.3 ms | 2.5 / 0.3 ms | 0.4 / 0.2 ms | 2.2 / 0.2 ms |
+| `/recorded` / `/interpolated`, tag 0's 64 windows | 0.7 / 0.6 ms | 0.8 / 0.8 ms | 1.5 / 1.4 ms | 0.7 / 0.7 ms | 1.5 / 1.3 ms |
+| `/wide`, 100 tags | 17.0 ms | 18.4 ms | 109 ms | 12.2 ms | 89.4 ms |
+| A year of a one-second tag: `/plot` / `/time-weighted` / `/stats` | 25.6 / 0.2 / 25.1 ms | 26.7 / 0.3 / 27.9 ms | 24.2 / 0.3 / 24.8 ms | 21.8 / 0.2 / 21.2 ms | 22.5 / 0.3 / 21.6 ms |
+| Memory after the queries | 48 MB | 51 MB | 87 MB | 50 MB | 89 MB |
+| Readings checked, outside their bound | 16.9 M, 0 | 16.9 M, 0 | 16.9 M, 0 | 16.9 M, 0 | 16.9 M, 0 |
 <!-- end -->
 
 Query times are medians; hosted runners share their machines, so a query's time varies from one run to the next more than its median suggests.
