@@ -7,6 +7,7 @@ Each release has a page in `results/<release>/` with its runs' tables, their who
 ## Releases
 
 <!-- releases -->
+- [0.8.0](results/0.8.0/README.md): hosted runs of 64 seals at 10^4 to 10^6 tags.
 - [0.7.9](results/0.7.9/README.md): hosted runs of 64 seals at 10^4 to 10^6 tags.
 - [0.7.8](results/0.7.8/README.md): hosted runs of 64 seals at 10^4 to 10^6 tags.
 - [0.7.7](results/0.7.7/README.md): hosted runs of 64 seals at 10^4 to 10^6 tags.
