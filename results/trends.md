@@ -7,6 +7,7 @@ Each kind of run, a row per release, newest first; each release's page has the w
 
 | Release | Memory, mean / peak | Writes, 99th percentile / worst | During a seal, 99th percentile / worst | Seals, mean | Writing | Bytes a reading | Opening | `/wide` |
 |---|---|---|---|---|---|---|---|---|
+| [0.9.0](0.9.0/README.md) | 64 / 154 MB | 204 / 528 ms | 126 / 153 ms | 0.16 s | 1.0 M readings/s | 0.49 | 0.02 s | 13.3 ms |
 | [0.8.0](0.8.0/README.md) | 64 / 147 MB | 14.4 / 304 ms | 149 / 149 ms | 0.11 s | 1.9 M readings/s | 0.49 | 0.01 s | 8.3 ms |
 | [0.7.9](0.7.9/README.md) | 63 / 97 MB | 3.1 / 8.1 ms | 1.4 / 1.4 ms | 0.12 s | 1.9 M readings/s | 0.49 | 0.01 s | 12.1 ms |
 | [0.7.8](0.7.8/README.md) | 64 / 162 MB | 76.0 / 584 ms | 64.6 / 64.6 ms | 0.13 s | 1.4 M readings/s | 0.49 | 0.02 s | 13.5 ms |
@@ -22,6 +23,7 @@ Each kind of run, a row per release, newest first; each release's page has the w
 
 | Release | Memory, mean / peak | Writes, 99th percentile / worst | During a seal, 99th percentile / worst | Seals, mean | Writing | Bytes a reading | Opening | `/wide` |
 |---|---|---|---|---|---|---|---|---|
+| [0.9.0](0.9.0/README.md) | 135 / 420 MB | 6.1 / 11.7 ms | 2.0 / 9.7 ms | 0.82 s | 2.1 M readings/s | 0.46 | 0.03 s | 12.4 ms |
 | [0.8.0](0.8.0/README.md) | 137 / 428 MB | 8.7 / 172 ms | 8.0 / 107 ms | 0.87 s | 1.9 M readings/s | 0.46 | 0.03 s | 13.8 ms |
 | [0.7.9](0.7.9/README.md) | 138 / 407 MB | 10.3 / 333 ms | 3.0 / 8.2 ms | 1.1 s | 1.3 M readings/s | 0.46 | 0.03 s | 18.5 ms |
 | [0.7.8](0.7.8/README.md) | 139 / 438 MB | 11.2 / 638 ms | 15.2 / 394 ms | 1.1 s | 1.4 M readings/s | 0.46 | 0.03 s | 17.5 ms |
@@ -37,6 +39,7 @@ Each kind of run, a row per release, newest first; each release's page has the w
 
 | Release | Memory, mean / peak | Writes, 99th percentile / worst | During a seal, 99th percentile / worst | Seals, mean | Writing | Bytes a reading | Opening | `/wide` |
 |---|---|---|---|---|---|---|---|---|
+| [0.9.0](0.9.0/README.md) | 1,004 / 2,219 MB | 16.5 / 188 ms | 21.1 / 184 ms | 8.1 s | 1.8 M readings/s | 0.64 | 0.35 s | 23.4 ms |
 | [0.8.0](0.8.0/README.md) | 1,013 / 2,364 MB | 14.7 / 698 ms | 19.5 / 95.4 ms | 9.1 s | 1.8 M readings/s | 0.75 | 0.76 s | 109 ms |
 | [0.7.9](0.7.9/README.md) | 1,006 / 2,079 MB | 12.2 / 160 ms | 4.1 / 59.8 ms | 8.6 s | 1.8 M readings/s | 0.75 | 0.74 s | 102 ms |
 | [0.7.8](0.7.8/README.md) | 1,013 / 2,164 MB | 11.1 / 158 ms | 5.0 / 63.6 ms | 8.4 s | 1.9 M readings/s | 0.63 | 0.25 s | 29.3 ms |
@@ -52,6 +55,7 @@ Each kind of run, a row per release, newest first; each release's page has the w
 
 | Release | Memory, mean / peak | Writes, 99th percentile / worst | During a seal, 99th percentile / worst | Seals, mean | Writing | Bytes a reading | Opening | `/wide` |
 |---|---|---|---|---|---|---|---|---|
+| [0.9.0](0.9.0/README.md) | 130 / 421 MB | 5.8 / 120 ms | 1.5 / 28.3 ms | 0.73 s | 2.7 M readings/s | 0.46 | 0.02 s | 8.4 ms |
 | [0.8.0](0.8.0/README.md) | 134 / 427 MB | 5.9 / 156 ms | 1.7 / 46.8 ms | 0.73 s | 2.7 M readings/s | 0.46 | 0.01 s | 8.4 ms |
 | [0.7.9](0.7.9/README.md) | 131 / 409 MB | 5.2 / 104 ms | 1.3 / 2.8 ms | 0.72 s | 2.7 M readings/s | 0.46 | 0.01 s | 8.3 ms |
 | [0.7.8](0.7.8/README.md) | 134 / 395 MB | 7.7 / 534 ms | 4.4 / 7.9 ms | 0.90 s | 2.0 M readings/s | 0.46 | 0.03 s | 13.7 ms |
@@ -62,6 +66,7 @@ Each kind of run, a row per release, newest first; each release's page has the w
 
 | Release | Memory, mean / peak | Writes, 99th percentile / worst | During a seal, 99th percentile / worst | Seals, mean | Writing | Bytes a reading | Opening | `/wide` |
 |---|---|---|---|---|---|---|---|---|
+| [0.9.0](0.9.0/README.md) | 1,030 / 2,213 MB | 16.2 / 159 ms | 16.5 / 64.4 ms | 9.8 s | 1.9 M readings/s | 0.64 | 0.30 s | 32.3 ms |
 | [0.8.0](0.8.0/README.md) | 1,020 / 1,949 MB | 18.7 / 181 ms | 17.3 / 106 ms | 10.1 s | 1.8 M readings/s | 0.75 | 0.77 s | 98.1 ms |
 | [0.7.9](0.7.9/README.md) | 1,021 / 1,794 MB | 16.7 / 116 ms | 10.5 / 55.3 ms | 10.0 s | 1.8 M readings/s | 0.75 | 0.81 s | 95.2 ms |
 | [0.7.8](0.7.8/README.md) | 1,019 / 2,157 MB | 16.1 / 146 ms | 14.5 / 67.8 ms | 9.8 s | 1.8 M readings/s | 0.75 | 0.75 s | 97.2 ms |
