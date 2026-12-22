@@ -3,7 +3,7 @@
 
 Each release has a folder, results/<release>/, holding each run's whole output (hosted-1e4-64.txt,
 hosted-1e5-64.txt, hosted-1e6-64.txt, hosted-1e5-arm-8g-64.txt, hosted-1e6-arm-8g-64.txt from the hosted runs; week-1e6.txt
-from a week; week-1e6-ccx33.txt from a week on a rented server) and a README.md written by hand
+from a week; week-1e6-ccx33.txt and week-1e7-ccx43.txt from a week on a rented server) and a README.md written by hand
 around generated blocks. A block starts with one of
 these lines and runs to <!-- end -->, and is replaced on each run:
 
@@ -22,7 +22,12 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 HOSTED = [('1e4', '10^4'), ('1e5', '10^5'), ('1e6', '10^6, x86_64'), ('1e5-arm-8g', '10^5, ARM, 8 GB cap'), ('1e6-arm-8g', '10^6, ARM, 8 GB cap')]
 RUNS = [(f'hosted-{c}-64', f'Hosted, {n}, 64 seals') for c, n in HOSTED] + [('week-1e6', 'A week of 10^6 tags, one 24-core machine, tmpfs'),
-                                                                         ('week-1e6-ccx33', 'A week of 10^6 tags, a rented 8-vCPU server, SSD')]
+                                                                         ('week-1e6-ccx33', 'A week of 10^6 tags, a rented 8-vCPU server, SSD'),
+                                                                         ('week-1e7-ccx43', 'A week of 10^7 tags, a rented 16-vCPU server, SSD')]
+
+
+def tags(kind):
+    return '10^' + re.search(r'week-1e(\d+)', kind).group(1)
 
 
 def key(v):
@@ -123,7 +128,7 @@ def table(kind, release):
         D = [d for d, _ in cols]
         return grid([''] + [n for _, n in cols], D, rows(D, D[0]['windows']))
     d = parse(release, kind)
-    L = grid(['', '10^6, a week'], [d], rows([d], f"{d['windows']:,}"))
+    L = grid(['', f'{tags(kind)}, a week'], [d], rows([d], f"{d['windows']:,}"))
     steps = ', '.join(f'{int(m):,} ({int(p):,})' for m, p in d['steps'])
     return L + ['', f'Server memory over the run, every 64 windows (MB; peak so far in brackets): {steps}.']
 
@@ -147,7 +152,7 @@ CHANGE = [
 
 
 def change(kind, old, new):
-    runs = [(f'hosted-{c}-64', n) for c, n in HOSTED] if kind == 'hosted' else [(kind, 'a week of 10^6 tags')]
+    runs = [(f'hosted-{c}-64', n) for c, n in HOSTED] if kind == 'hosted' else [(kind, f'a week of {tags(kind)} tags')]
     # A run the older release did not have is left out of its change.
     runs = [(r, n) for r, n in runs if parse(old, r) and parse(new, r)]
     A = [parse(old, r) for r, _ in runs]
@@ -189,7 +194,8 @@ def release_lines():
         has = lambda run: os.path.exists(os.path.join(HERE, r, run + '.txt'))
         runs = (['hosted runs of 64 seals at 10^4 to 10^6 tags'] if has('hosted-1e6-64') else []) + \
             (['a week of 10^6 tags'] if has('week-1e6') else []) + \
-            (['a week of 10^6 tags on a rented server'] if has('week-1e6-ccx33') else [])
+            (['a week of 10^6 tags on a rented server'] if has('week-1e6-ccx33') else []) + \
+            (['a week of 10^7 tags on a rented server'] if has('week-1e7-ccx43') else [])
         L.append(f'- [{title}](results/{r}/README.md): ' + ', '.join(runs) + '.')
     return L
 
