@@ -37,7 +37,7 @@ VAJRADB_BIN=/path/to/release TAGS=100000 HISTORY=135 WORK=/tmp/plant plant/run.s
 | One reading a tag a seal instead of the plant profile | `PROFILE=one` |
 | Defining the tags through a server | `DEFINE=server` |
 
-`SEAL_EVERY` must be longer than writing a window takes, or the windows fall behind their seals (the run says how many did): a window of a million tags at the plant profile is 24 million readings, about 13 s on a 24-core machine. If it is too short the run still does not run ahead (it waits for the seals), but a week then takes longer than 1008 intervals.
+`SEAL_EVERY` must be longer than writing a window takes, or the windows fall behind their seals (the run says how many did): a window of a million tags at the plant profile is 24 million readings, about 13 s on a 24-core machine ([Machines](RESULTS.md#machines)). If it is too short the run still does not run ahead (it waits for the seals), but a week then takes longer than 1008 intervals.
 
 Everything the run prints is also in `run.log` in `WORK`, beside `samples.txt` (a line a second: the time, the server's `VmRSS` in kB, the last seal's time, the seals' total seconds and their count, and the archive's data and late files, from `/metrics`) and `probe.txt` (a line a probe write: when it was sent and its latency in ms).
 

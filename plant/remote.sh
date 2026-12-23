@@ -40,6 +40,10 @@ case $cmd in
     tar -C "$bin" -c vajradb-cli vajradb-server | ssh "$host" "tar -C $dir/bin -x"
     git -C "$here/.." archive HEAD | ssh "$host" "tar -C $dir/repo -x"
     tar -C "$here/.." -c plant/target/release/plant | ssh "$host" "tar -C $dir/repo -x"
+    # The data disk's speed, sequential and bypassing the page cache, before the run: kept as
+    # disk.txt and fetched with the rest.
+    ssh "$host" "cd $dir && { dd if=/dev/zero of=dd.test bs=1M count=4096 oflag=direct conv=fsync 2>&1 | tail -1
+      dd if=dd.test of=/dev/null bs=1M iflag=direct 2>&1 | tail -1; rm -f dd.test; } > disk.txt; cat disk.txt"
     settings=
     [ $# = 0 ] || settings=$(printf '%q ' "$@")
     # setsid: a process group of its own (its id the run's), so that stop reaches the server,
@@ -55,7 +59,7 @@ case $cmd in
   fetch)
     [ $# = 1 ] || usage
     mkdir -p "$1"
-    ssh "$host" "cd $dir && tar -c run.out \$(cd work && ls run.log samples.txt probe.txt probe.class server.log check.* 2> /dev/null | sed 's|^|work/|')" |
+    ssh "$host" "cd $dir && tar -c run.out disk.txt \$(cd work && ls run.log samples.txt probe.txt probe.class server.log check.* 2> /dev/null | sed 's|^|work/|')" |
       tar -C "$1" -x
     ls -l "$1" "$1/work"
     ;;

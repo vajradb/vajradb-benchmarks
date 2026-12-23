@@ -19,3 +19,19 @@ Each release has a page in `results/<release>/` with its runs' tables, their who
 - [0.7.2](results/0.7.2/README.md): hosted runs of 64 seals at 10^4 to 10^6 tags, a week of 10^6 tags.
 - [0.7.1](results/0.7.1/README.md): hosted runs of 64 seals at 10^4 to 10^6 tags.
 <!-- end -->
+
+## Machines
+
+Every machine a published run used, as recorded at the time (`lscpu`, `free`, `df`, `lsblk`, `uname -r`, `/etc/os-release`). Each release's page names its machine.
+
+| | This project's machine | Hetzner Cloud `ccx33` | Hetzner Cloud `ccx43` | GitHub-hosted `ubuntu-24.04` | GitHub-hosted `ubuntu-24.04-arm` |
+|---|---|---|---|---|---|
+| Runs | the weeks of 10^6 tags on 0.7.2 to 0.7.4; disk per tag on 0.7.6 and 0.7.7 | the week of 10^6 tags on 0.7.4 | the week of 10^7 tags on 0.7.5 | the hosted runs of every release | the hosted ARM runs of every release |
+| Where | a workstation (not shared with other jobs) | Hillsboro, rented by the hour | Hillsboro, rented by the hour | GitHub Actions, a shared host | GitHub Actions, a shared host |
+| CPU | Intel Core Ultra 9 275HX: 24 cores, 1 thread each, up to 4.6 GHz, 36 MiB L3 | AMD EPYC-Milan under KVM: 8 vCPUs (4 cores × 2 threads), 2.0 GHz, 32 MiB L3, dedicated | AMD EPYC-Milan under KVM: 16 vCPUs (8 cores × 2 threads), 2.0 GHz, 32 MiB L3, dedicated | 4 vCPUs, model not logged | 4 vCPUs (GitHub's figure), model not logged |
+| Memory | 64 GB (62 GB usable) | 32 GB (30 GB usable), no swap | 64 GB (61.3 GB usable), no swap | 16 GB (15.3 GB usable), 3 GB swap | 16 GB (GitHub's figure); runs capped at 8 GB with `memory: 8g` |
+| Data directory | tmpfs (in memory, 32 GB), so disk speed plays no part | the server's own SSD: a 229 GB virtual disk, ext4 | the server's own SSD: a 343 GB virtual disk, ext4 | the runner's disk, 145 GB (88 GB free) | the runner's disk |
+| OS, kernel | Fedora 45, 7.3.9 | Ubuntu 24.04.5, 6.8.0-155 | Ubuntu 24.04.5, 6.8.0-155 | Ubuntu 24.04, 7.0.0 (`-aws`) | Ubuntu 24.04 |
+| Cost | — | $0.266 an hour | $0.528 an hour | none (a public repository) | none (a public repository) |
+
+The weeks of 10^6 tags on this project's machine kept the data directory in memory; [0.7.4's week on the `ccx33`](results/0.7.4/README.md#the-same-week-on-a-rented-server-2026-12-18) is the same week on an SSD.

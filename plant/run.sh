@@ -55,6 +55,10 @@ plant=$here/target/release/plant
 rm -rf "$work" && mkdir -p "$work" && cd "$work"
 exec > >(tee run.log) 2>&1
 "$cli" --version
+# The machine, for RESULTS.md's Machines: CPU, memory, the data directory's file system, OS.
+{ lscpu | grep -E '^(Model name|CPU\(s\)|Thread|Core|Socket|L3|CPU max MHz|Hypervisor)'
+  free -m | sed -n 2,3p; df -hT "$work" | tail -1; uname -r
+  grep '^PRETTY_NAME' /etc/os-release; } 2> /dev/null | sed 's/^/machine: /' || true
 
 now() { date +%s.%N; }
 since() { awk -v a="$1" -v b="$(now)" 'BEGIN { printf "%.2f", b - a }'; }
