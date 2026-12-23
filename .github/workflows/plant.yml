@@ -87,7 +87,8 @@ jobs:
         run: |
           # A license from the secret, if there is one (README.md: above 10,000 tags).
           if [ -n "$VAJRADB_LICENSE" ]; then
-            printf '%s\n' "$VAJRADB_LICENSE" > "$RUNNER_TEMP/license" && export LICENSE=$RUNNER_TEMP/license
+            # In base64, as a secret is text.
+            printf '%s' "$VAJRADB_LICENSE" | base64 -d > "$RUNNER_TEMP/license" && export LICENSE=$RUNNER_TEMP/license
           fi
           unset VAJRADB_LICENSE
           [ -n "$LAST_DAY" ] || unset LAST_DAY

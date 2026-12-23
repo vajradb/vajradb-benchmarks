@@ -105,7 +105,10 @@ echo "bound: dev $dev step $step ($profile profile)"
 # A tag of its own for the write probe below.
 echo '{"tag":"probe/write","codec":"lossless","dev":0,"step":0}' >> settings.jsonl
 # The license, where the server and vajradb-cli read it: the data directory's license.
-if [ -n "$license" ]; then mkdir -p data && cp "$license" data/license && echo "license: $(sed -n 's/^licensee: //p' data/license), $(sed -n 's/^tags: //p' data/license) tags"; fi
+if [ -n "$license" ]; then
+  mkdir -p data && cp "$license" data/license
+  echo "license: $("$cli" license data/license 2>&1 | grep -E '^(licensee|tags|expires|state):' | paste -sd' ' -)"
+fi
 
 if [ "$define" = server ]; then
   serve
