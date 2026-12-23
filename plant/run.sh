@@ -34,8 +34,9 @@
 #   PORT         the server's port (default 8650)
 #
 # What it prints goes to WORK/run.log too, beside samples.txt (each second: the time, the
-# server's VmRSS in kB, and from /metrics the last seal's end, the seals' total seconds and
-# their count) and probe.txt (each write of the probe: when it was sent, its milliseconds).
+# server's VmRSS in kB, and from /metrics the last seal's end, the seals' total seconds,
+# their count, and the archive's data and late files) and probe.txt (each write of the
+# probe: when it was sent, its milliseconds).
 set -euo pipefail
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 bin=${VAJRADB_BIN:+$VAJRADB_BIN/}
@@ -142,13 +143,15 @@ if [ "$history" -gt 0 ]; then
   load "offline, $history windows" --dir data
 fi
 
-# Through the server: its memory and its seals (from /metrics) sampled every second, and a
-# reading written to the probe tag every 0.1 s, each write's time kept.
+# Through the server: its memory, its seals and its archive's files (from /metrics) sampled
+# every second, and a reading written to the probe tag every 0.1 s, each write's time kept.
 serve --max-ahead 0 ${seal:+--seal-every "$seal"}
 while kill -0 "$pid" 2> /dev/null; do
   echo "$(now) $(rss) $("$plant" get --server "$url" /metrics 2> /dev/null | awk '
     /^vajradb_last_seal_timestamp_seconds / { e = $2 } /^vajradb_seal_duration_seconds_sum / { s = $2 }
-    /^vajradb_seal_duration_seconds_count / { c = $2 } END { printf "%.3f %.6f %d\n", e, s, c }')"
+    /^vajradb_seal_duration_seconds_count / { c = $2 }
+    /^vajradb_archive_files\{kind="data"\} / { d = $2 } /^vajradb_archive_files\{kind="late"\} / { l = $2 }
+    END { printf "%.3f %.6f %d %d %d\n", e, s, c, d, l }')"
   sleep 1
 done > samples.txt &
 sampler=$!
