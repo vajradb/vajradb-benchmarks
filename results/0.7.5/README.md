@@ -12,6 +12,8 @@ plant/remote.sh start HOST v0.7.5 TAGS=10000000 HISTORY=0 TAIL=1008 SEAL_EVERY=3
 
 A window of 10^7 tags at the plant profile is 240 million readings, so the week is 1,008 windows of 300 s each instead of 15 s: 2.42 × 10^11 readings, written through the server's HTTP API. Every tag's settings are defined offline (`settings --dir`) before the server starts.
 
+Points stored at the end, counted after the run with `vajradb-cli inspect` over each archive file of the kept directory (the totals line every run now prints): 65,895,573,654 for the week's readings and the one-second tag's year, 3.67 readings a point.
+
 <!-- table week-1e7-ccx43 0.7.5 -->
 |  | 10^7, a week |
 |---|---|
