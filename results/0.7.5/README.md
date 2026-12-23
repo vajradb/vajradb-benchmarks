@@ -1,6 +1,45 @@
 # 0.7.5
 
-Release [v0.7.5](https://github.com/vajradb/vajradb/releases/tag/v0.7.5). Each run's whole output is beside this page. 0.7.5 changed only what happens after a long run's writing, so it has no week of its own; [0.7.4's](../0.7.4/README.md) stands for it.
+Release [v0.7.5](https://github.com/vajradb/vajradb/releases/tag/v0.7.5). Each run's whole output is beside this page. 0.7.5 changed only what happens after a long run's writing, so its week of 10^6 tags is [0.7.4's](../0.7.4/README.md); its own week is of 10^7 tags, on a rented server.
+
+## A week of 10^7 tags on a rented server, 2026-12-19 to 2026-12-22
+
+The `x86_64-unknown-linux-gnu` archive; this repository at `eb1c136`; a Hetzner Cloud `ccx43` in Hillsboro: 16 dedicated vCPUs (AMD EPYC-Milan, 8 cores × 2 threads), 64 GB, Ubuntu 24.04, the data directory on the server's own SSD; started and fetched with `plant/remote.sh`. Output: [week-1e7-ccx43.txt](week-1e7-ccx43.txt).
+
+```sh
+plant/remote.sh start HOST v0.7.5 TAGS=10000000 HISTORY=0 TAIL=1008 SEAL_EVERY=300 LAST_DAY=10000
+```
+
+A window of 10^7 tags at the plant profile is 240 million readings, so the week is 1,008 windows of 300 s each instead of 15 s: 2.42 × 10^11 readings, written through the server's HTTP API. Every tag's settings are defined offline (`settings --dir`) before the server starts.
+
+<!-- table week-1e7-ccx43 0.7.5 -->
+|  | 10^7, a week |
+|---|---|
+| Defining the tags (`settings --dir`) | 167.7 s |
+| Writing through the server | 3.8 M readings/s (62.4 s a window), 3.0 cores |
+| Windows that waited past their interval for a seal | 4 of 1,008, the longest 100.1 s more |
+| Server memory while writing, mean / peak | 9,025 / 16,843 MB |
+| Seals, mean / longest (`vajradb_seal_duration_seconds`) | 95.2 / 102.0 s, none longer than the interval |
+| Write latency, median / 99th percentile / worst | 1.2 / 31.1 / 2,268 ms |
+| … of those sent while a seal ran | 1.1 / 4.2 / 429 ms |
+| Data directory at the end, and bytes a reading | 89.08 GB, 0.37 |
+| Opening: to listening, memory then | 16.0 s, 377 MB |
+| `/browse`, the root / a unit | 1.4 / 0.3 ms |
+| `/tags?search=`, 1 tag in 10^4 / none | 19.6 / 0.2 ms |
+| `/recorded` / `/interpolated`, tag 0's 1,008 windows | 5.7 / 5.3 ms |
+| `/wide`, 100 tags | 199 ms |
+| A year of a one-second tag: `/plot` / `/time-weighted` / `/stats` | 38.3 / 0.2 / 83.5 ms |
+| Memory after the queries | 402 MB |
+| Readings checked, outside their bound | 58.8 M, 0 |
+
+Server memory over the run, every 64 windows (MB; peak so far in brackets): 2,263 (16,156), 2,300 (16,433), 2,308 (16,433), 2,231 (16,433), 2,314 (16,433), 2,274 (16,433), 2,388 (16,433), 2,414 (16,433), 2,538 (16,433), 2,414 (16,519), 1,984 (16,538), 2,549 (16,538), 2,785 (16,843), 2,739 (16,843), 2,768 (16,843), 2,539 (16,843).
+<!-- end -->
+
+The checks: 1,000 tags over the whole week and 10,000 over its last day. Each window took 62 s of its 300 to write, and each seal 95 s on average, the longest 102 s. Four windows waited past their interval for a seal, the longest 100 s more; none took longer than the interval to write. Of 3 million probe writes, 99% took 31 ms or less; the slowest, 2.3 s, was sent outside a seal, and the slowest sent while one ran took 0.43 s.
+
+Memory moved with the seals: between them the server held about 2 to 2.8 GB, 0.25 KB a tag, and it peaked at 16.8 GB while one ran; the mean over the week was 9.0 GB. The directory ended at 89 GB, 0.37 bytes a reading: 2.3 GB of it is the catalog of 10^7 tags, which is why bytes a reading start high (0.87 after 64 windows) and fall as the readings pile up.
+
+The step after the week, loading a year of a one-second tag offline into the week's directory, took 3 h 35 min, where the same step takes 16 to 20 s on a directory of 10^6 tags (64 or 200 windows). 0.7.5's offline import waits for work the server left on the directory before it returns, and in a week of 10^7 tags that is hours; 0.8.0 changed this, and the next week of 10^7 tags will measure it. The queries and checks ran after it, against the same directory.
 
 ## The plant profile over 64 seals, 2026-12-19
 

@@ -13,7 +13,7 @@ Each release has a page in `results/<release>/` with its runs' tables, their who
 - [0.7.8](results/0.7.8/README.md): hosted runs of 64 seals at 10^4 to 10^6 tags.
 - [0.7.7](results/0.7.7/README.md): hosted runs of 64 seals at 10^4 to 10^6 tags.
 - [0.7.6](results/0.7.6/README.md): hosted runs of 64 seals at 10^4 to 10^6 tags.
-- [0.7.5](results/0.7.5/README.md): hosted runs of 64 seals at 10^4 to 10^6 tags.
+- [0.7.5](results/0.7.5/README.md): hosted runs of 64 seals at 10^4 to 10^6 tags, a week of 10^7 tags on a rented server.
 - [0.7.4](results/0.7.4/README.md): hosted runs of 64 seals at 10^4 to 10^6 tags, a week of 10^6 tags, a week of 10^6 tags on a rented server.
 - [0.7.3](results/0.7.3/README.md): hosted runs of 64 seals at 10^4 to 10^6 tags, a week of 10^6 tags.
 - [0.7.2](results/0.7.2/README.md): hosted runs of 64 seals at 10^4 to 10^6 tags, a week of 10^6 tags.

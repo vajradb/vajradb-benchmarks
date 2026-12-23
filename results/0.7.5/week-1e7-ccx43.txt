@@ -1,0 +1,51 @@
+vajradb-cli 0.7.5
+bound: dev 0.2 step 0.01 (plant profile)
+10000001 tags' settings set, 10000001 of them new
+define: 167.72 s (settings --dir), catalog.redb 2281705472 bytes
+through the server, 1008 windows, one each 300 s seal
+  64 windows: memory 2263 MB (peak so far 16156 MB), directory 13299535000 bytes (archive/ 11017793384, catalog.redb 2281705472), 0.866 bytes a reading
+  128 windows: memory 2300 MB (peak so far 16433 MB), directory 18832926284 bytes (archive/ 16551184452, catalog.redb 2281705472), 0.613 bytes a reading
+  192 windows: memory 2308 MB (peak so far 16433 MB), directory 24257047520 bytes (archive/ 21975305508, catalog.redb 2281705472), 0.526 bytes a reading
+  256 windows: memory 2231 MB (peak so far 16433 MB), directory 29745062012 bytes (archive/ 27463319748, catalog.redb 2281705472), 0.484 bytes a reading
+  320 windows: memory 2314 MB (peak so far 16433 MB), directory 34808286660 bytes (archive/ 32526544216, catalog.redb 2281705472), 0.453 bytes a reading
+  384 windows: memory 2274 MB (peak so far 16433 MB), directory 39899529912 bytes (archive/ 37617787252, catalog.redb 2281705472), 0.433 bytes a reading
+  448 windows: memory 2388 MB (peak so far 16433 MB), directory 45025655908 bytes (archive/ 42743913032, catalog.redb 2281705472), 0.419 bytes a reading
+  512 windows: memory 2414 MB (peak so far 16433 MB), directory 50198563760 bytes (archive/ 47916820704, catalog.redb 2281705472), 0.409 bytes a reading
+  576 windows: memory 2538 MB (peak so far 16433 MB), directory 55390496228 bytes (archive/ 53108753100, catalog.redb 2281705472), 0.401 bytes a reading
+  640 windows: memory 2414 MB (peak so far 16519 MB), directory 60350823148 bytes (archive/ 58069079804, catalog.redb 2281705472), 0.393 bytes a reading
+  704 windows: memory 1984 MB (peak so far 16538 MB), directory 65284863956 bytes (archive/ 63003120324, catalog.redb 2281705472), 0.386 bytes a reading
+  768 windows: memory 2549 MB (peak so far 16538 MB), directory 70055820120 bytes (archive/ 67774076272, catalog.redb 2281705472), 0.380 bytes a reading
+  832 windows: memory 2785 MB (peak so far 16843 MB), directory 75122375900 bytes (archive/ 72840631800, catalog.redb 2281705472), 0.376 bytes a reading
+  896 windows: memory 2739 MB (peak so far 16843 MB), directory 81135293168 bytes (archive/ 78853548888, catalog.redb 2281705472), 0.377 bytes a reading
+  960 windows: memory 2768 MB (peak so far 16843 MB), directory 85981644756 bytes (archive/ 83699900332, catalog.redb 2281705472), 0.373 bytes a reading
+  1008 windows: memory 2539 MB (peak so far 16843 MB), directory 90343665420 bytes (archive/ 88061920816, catalog.redb 2281705472), 0.373 bytes a reading
+writing: 62.36 s a window on average, 3848491 readings a second
+server CPU while writing: 2.97 cores on average
+windows whose writing took longer than the interval: 0 of 1008
+windows that waited past their interval for a seal: 4 of 1008, the longest 100.06 s more
+seals: 1008, 95.23 s on average, the longest 101.96 s, 0 longer than the interval
+memory while writing: mean 9025 MB, peak 16843 MB (VmRSS, 45395 samples a second apart)
+write latency, a reading of one tag every 0.1 s (POST /points):
+  all: 3020537 writes, median 1.2 ms, 99th percentile 31.1 ms, worst 2267.7 ms
+  sent while a seal ran: 957109 writes, median 1.1 ms, 99th percentile 4.2 ms, worst 429.3 ms
+disk: directory 89080387440 bytes (archive/ 86798681968, catalog.redb 2281705472), 0.368 bytes a reading
+opening: 16.02 s to listening, memory then 377 MB
+1 tags' settings set, 1 of them new
+31536000 readings of 1 tags from 1 files
+offline, 52560 windows of a one-second tag: 12886.9 s, 2447 readings a second from 1 parts
+queries, 5 each (tag 0 over its 1008 windows; /plot, /time-weighted and /stats over 52560 windows of second/a000/u00/t00):
+  /browse, the root        median      1.4 ms, worst     15.6 ms
+  /browse, a unit          median      0.3 ms, worst      0.4 ms
+  /tags?search= 1 in 10^4  median     19.6 ms, worst    108.9 ms
+  /tags?search= none       median      0.2 ms, worst      0.3 ms
+  /recorded                median      5.7 ms, worst     29.4 ms
+  /interpolated            median      5.3 ms, worst      5.4 ms
+  /wide, 100 tags          median    198.6 ms, worst   1032.5 ms
+  /plot                    median     38.3 ms, worst     51.5 ms
+  /time-weighted           median      0.2 ms, worst      0.4 ms
+  /stats                   median     83.5 ms, worst     83.7 ms
+memory after the queries: 402 MB
+check: 1000 tags over the whole history
+checked 1000 tags, 24191784 readings against 6722179 stored points: 0 outside their bound
+check: 10000 tags over the last day
+checked 10000 tags, 34559622 readings against 19210831 stored points: 0 outside their bound

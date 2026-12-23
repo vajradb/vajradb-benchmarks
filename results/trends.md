@@ -91,4 +91,10 @@ Each kind of run, a row per release, newest first; each release's page has the w
 | Release | Memory, mean / peak | Writes, 99th percentile / worst | During a seal, 99th percentile / worst | Seals, mean | Writing | Bytes a reading | Opening | `/wide` |
 |---|---|---|---|---|---|---|---|---|
 | [0.7.4](0.7.4/README.md) | 1,984 / 3,275 MB | 29.9 / 277 ms | 31.6 / 192 ms | 11.2 s | 2.4 M readings/s | 0.37 | 1.5 s | 169 ms |
+
+## A week of 10^7 tags, a rented 16-vCPU server, SSD
+
+| Release | Memory, mean / peak | Writes, 99th percentile / worst | During a seal, 99th percentile / worst | Seals, mean | Writing | Bytes a reading | Opening | `/wide` |
+|---|---|---|---|---|---|---|---|---|
+| [0.7.5](0.7.5/README.md) | 9,025 / 16,843 MB | 31.1 / 2,268 ms | 4.2 / 429 ms | 95.2 s | 3.8 M readings/s | 0.37 | 16.0 s | 199 ms |
 <!-- end -->
