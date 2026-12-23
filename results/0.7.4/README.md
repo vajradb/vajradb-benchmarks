@@ -10,6 +10,8 @@ The `x86_64-unknown-linux-gnu` archive; this repository at `bfb0ff8`; the same m
 VAJRADB_BIN=<the release's directory> TAGS=1000000 HISTORY=0 TAIL=1008 SEAL_EVERY=15 LAST_DAY=10000 plant/run.sh
 ```
 
+A window of 10^6 tags at the plant profile is 24 million readings, so the week is 1,008 windows of 15 s each, 40 times real time: 2.42 × 10^10 readings, written through the server's HTTP API. The same holds for the week on a rented server below.
+
 The run's step after the week, loading a year of a one-second tag offline into the week's directory, did not finish: it was stopped after 45 minutes. This is a fault in 0.7.4's offline import, fixed in [0.7.5](https://github.com/vajradb/vajradb/releases/tag/v0.7.5). So this run has no query figures and no checks; the same week on a rented server, below, has them.
 
 <!-- table week-1e6 0.7.4 -->
