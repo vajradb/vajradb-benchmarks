@@ -5,6 +5,7 @@
 # the SSH session, and fetches the results.
 #
 #   plant/remote.sh start HOST RELEASE_DIR [NAME=VALUE...]   run.sh's settings, TAGS=... etc.
+#                                                            (LICENSE=FILE is copied to HOST)
 #   plant/remote.sh status HOST                              running or not, the last lines
 #   plant/remote.sh fetch HOST DEST                          the results, into DEST
 #   plant/remote.sh stop HOST                                stops the run
@@ -44,6 +45,15 @@ case $cmd in
     # disk.txt and fetched with the rest.
     ssh "$host" "cd $dir && { dd if=/dev/zero of=dd.test bs=1M count=4096 oflag=direct conv=fsync 2>&1 | tail -1
       dd if=dd.test of=/dev/null bs=1M iflag=direct 2>&1 | tail -1; rm -f dd.test; } > disk.txt; cat disk.txt"
+    # A license, LICENSE=FILE among the settings, copied to HOST and named there instead.
+    args=()
+    for a in "$@"; do
+      case $a in
+        LICENSE=*) ssh "$host" "umask 077; cat > $dir/license" < "${a#LICENSE=}"; args+=(LICENSE=license) ;;
+        *) args+=("$a") ;;
+      esac
+    done
+    set -- ${args[@]+"${args[@]}"}
     settings=
     [ $# = 0 ] || settings=$(printf '%q ' "$@")
     # setsid: a process group of its own (its id the run's), so that stop reaches the server,
