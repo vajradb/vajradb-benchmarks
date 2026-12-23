@@ -38,7 +38,7 @@ VAJRADB_BIN=/path/to/release TAGS=100000 HISTORY=135 WORK=/tmp/plant plant/run.s
 | One reading a tag a seal instead of the plant profile | `PROFILE=one` |
 | Defining the tags through a server | `DEFINE=server` |
 
-From VajraDB 0.10.0, the free edition runs up to 10,000 tags a server: a run above that, such as the plant profile at its default 100,000 tags and the weeks of a million and 10 million tags, needs a license file. Evaluation licenses for reproducing these results are free: ask for one in an issue at [vajradb/vajradb](https://github.com/vajradb/vajradb/issues). Releases before 0.10.0 have no limit.
+From VajraDB 0.10.0, the free edition runs up to 10,000 tags a server: a run above that, such as the plant profile at its default 100,000 tags and the weeks of a million and 10 million tags, needs a license file. Evaluation licenses for reproducing these results are free: ask for one in an issue at [vajradb/vajradb](https://github.com/vajradb/vajradb/issues). Give it as `LICENSE=FILE`: the run installs it in the data directory before defining the tags, and without one a run above 10,000 tags stops there, with a message naming the limit. The `plant` workflow below takes it from the repository secret `VAJRADB_LICENSE` (the file's text), so add it to your fork. Releases before 0.10.0 have no limit.
 
 `SEAL_EVERY` must be longer than writing a window takes, or the windows fall behind their seals (the run says how many did): a window of a million tags at the plant profile is 24 million readings, about 13 s on a 24-core machine ([Machines](RESULTS.md#machines)). If it is too short the run still does not run ahead (it waits for the seals), but a week then takes longer than 1008 intervals.
 

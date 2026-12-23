@@ -32,6 +32,8 @@
 #   LAST_DAY     tags checked over the last day (default: every tag)
 #   RUNS         times each query is asked (default 5)
 #   PORT         the server's port (default 8650)
+#   LICENSE      a license file, installed in the data directory before the tags are defined:
+#                from 0.10.0, more than 10,000 tags need one (README.md)
 #
 # What it prints goes to WORK/run.log too, beside samples.txt (each second: the time, the
 # server's VmRSS in kB, and from /metrics the last seal's end, the seals' total seconds,
@@ -46,13 +48,14 @@ work=${WORK:-$PWD/work}
 tags=${TAGS:-10000} profile=${PROFILE:-plant} define=${DEFINE:-dir}
 history=${HISTORY:-135} tail=${TAIL:-27} seal=${SEAL_EVERY:-} year=${YEAR:-52560}
 parts=${PARTS:-$(nproc)} seed=${SEED:-1} sample=${SAMPLE:-1000} last_day=${LAST_DAY:-$tags}
-runs=${RUNS:-5} port=${PORT:-8650}
+runs=${RUNS:-5} port=${PORT:-8650} license=${LICENSE:-}
 end=$((history + tail))
 url=http://127.0.0.1:$port
 
 # Built here unless there is no cargo (in a container given a built plant).
 if command -v cargo > /dev/null; then cargo build --release --quiet --manifest-path "$here/Cargo.toml"; fi
 plant=$here/target/release/plant
+[ -z "$license" ] || license=$(realpath "$license")
 rm -rf "$work" && mkdir -p "$work" && cd "$work"
 exec > >(tee run.log) 2>&1
 "$cli" --version
@@ -101,6 +104,8 @@ echo "bound: dev $dev step $step ($profile profile)"
 "$plant" settings --profile "$profile" --tags "$tags" --dev "$dev" --step "$step" > settings.jsonl
 # A tag of its own for the write probe below.
 echo '{"tag":"probe/write","codec":"lossless","dev":0,"step":0}' >> settings.jsonl
+# The license, where the server and vajradb-cli read it: the data directory's license.
+if [ -n "$license" ]; then mkdir -p data && cp "$license" data/license && echo "license: $(sed -n 's/^licensee: //p' data/license), $(sed -n 's/^tags: //p' data/license) tags"; fi
 
 if [ "$define" = server ]; then
   serve

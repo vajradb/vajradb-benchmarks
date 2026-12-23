@@ -81,7 +81,13 @@ jobs:
           LAST_DAY: ${{ inputs.last_day }}
           MEMORY: ${{ inputs.memory }}
           WORK: ${{ runner.temp }}/plant
+          VAJRADB_LICENSE: ${{ secrets.VAJRADB_LICENSE }}
         run: |
+          # A license from the repository secret, if it has one (README.md: above 10,000 tags).
+          if [ -n "$VAJRADB_LICENSE" ]; then
+            printf '%s\n' "$VAJRADB_LICENSE" > "$RUNNER_TEMP/license" && export LICENSE=$RUNNER_TEMP/license
+          fi
+          unset VAJRADB_LICENSE
           [ -n "$LAST_DAY" ] || unset LAST_DAY
           [ -n "$SEAL_EVERY" ] || unset SEAL_EVERY
           if [ -z "$MEMORY" ]; then
@@ -92,7 +98,7 @@ jobs:
           docker run --rm --memory "$MEMORY" --memory-swap "$MEMORY" \
             -v "$PWD:$PWD" -v "$RUNNER_TEMP:$RUNNER_TEMP" -w "$PWD" \
             -e VAJRADB_BIN -e WORK -e TAGS -e PROFILE -e DEFINE -e HISTORY -e TAIL -e SEAL_EVERY \
-            -e YEAR -e SAMPLE -e LAST_DAY rust:1 plant/run.sh 2>&1 | tee plant.log
+            -e YEAR -e SAMPLE -e LAST_DAY -e LICENSE rust:1 plant/run.sh 2>&1 | tee plant.log
           exit "${PIPESTATUS[0]}"
       - name: Summary
         if: always()
