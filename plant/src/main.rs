@@ -235,15 +235,22 @@ fn main() -> ExitCode {
                 let tag = a.0.get("--tag").ok_or("probe needs --tag")?;
                 let every = std::time::Duration::from_millis(a.num("--every", 100u64)?);
                 let mut out = std::io::stdout().lock();
+                // Releases before readings were written to /readings take them at /points.
+                let mut path = "/readings";
                 loop {
                     let started = std::time::Instant::now();
                     let now = std::time::SystemTime::now()
                         .duration_since(std::time::UNIX_EPOCH)
                         .map_err(|e| e.to_string())?;
                     let body = format!(r#"[{{"tag":"{tag}","t":{},"v":0}}]"#, now.as_millis());
-                    // A server that stops ends the probe.
-                    if http.request("POST", "/points", &body).is_err() {
-                        return Ok(());
+                    match http.request("POST", path, &body) {
+                        Ok(_) => {}
+                        Err(e) if path == "/readings" && e.contains(" 404 ") => {
+                            path = "/points";
+                            continue;
+                        }
+                        // A server that stops ends the probe.
+                        Err(_) => return Ok(()),
                     }
                     let ms = started.elapsed().as_secs_f64() * 1000.0;
                     writeln!(out, "{:.3} {ms:.2}", now.as_secs_f64()).map_err(io)?;

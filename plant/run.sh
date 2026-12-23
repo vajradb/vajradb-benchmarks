@@ -219,7 +219,7 @@ lat() {
 awk 'NR == FNR { if (FNR > 1 && $5 == c + 1) { n++; a[n] = $3 - ($4 - s); b[n] = $3 } c = $5; s = $4; next }
      { while (j < n && b[j + 1] < $1) j++; print (j < n && a[j + 1] <= $1 ? "S" : "O"), $2 }' \
   samples.txt probe.txt > probe.class
-echo "write latency, a reading of one tag every 0.1 s (POST /points):"
+echo "write latency, a reading of one tag every 0.1 s (POST /readings, or /points before it):"
 echo "  all: $(awk '{ print $2 }' probe.class | lat)"
 echo "  sent while a seal ran: $(awk '$1 == "S" { print $2 }' probe.class | lat)"
 echo "disk: $(disk)"
