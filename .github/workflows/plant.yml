@@ -50,6 +50,8 @@ permissions:
 jobs:
   plant:
     runs-on: ${{ inputs.runner }}
+    # Its secrets (VAJRADB_LICENSE) for runs of main only; a repository secret works too.
+    environment: benchmarks
     timeout-minutes: 360
     steps:
       - uses: actions/checkout@v4
@@ -83,7 +85,7 @@ jobs:
           WORK: ${{ runner.temp }}/plant
           VAJRADB_LICENSE: ${{ secrets.VAJRADB_LICENSE }}
         run: |
-          # A license from the repository secret, if it has one (README.md: above 10,000 tags).
+          # A license from the secret, if there is one (README.md: above 10,000 tags).
           if [ -n "$VAJRADB_LICENSE" ]; then
             printf '%s\n' "$VAJRADB_LICENSE" > "$RUNNER_TEMP/license" && export LICENSE=$RUNNER_TEMP/license
           fi
