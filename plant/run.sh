@@ -37,6 +37,7 @@
 # server's VmRSS in kB, and from /metrics the last seal's end, the seals' total seconds,
 # their count, and the archive's data and late files) and probe.txt (each write of the
 # probe: when it was sent, its milliseconds).
+# It ends with the totals: readings written and points stored, and readings a point.
 set -euo pipefail
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 bin=${VAJRADB_BIN:+$VAJRADB_BIN/}
@@ -270,3 +271,12 @@ echo "check: $sample tags over the whole history"
 check --sample "$sample" --from 0 --to "$end"
 echo "check: $last_day tags over the last day"
 check --sample "$last_day" --from $((end > 144 ? end - 144 : 0)) --to "$end"
+
+# Totals: every reading written (history, tail and the one-second tag's year), and the points
+# the archive holds for them, counted with vajradb-cli inspect over each archive file (a file a
+# merge removes meanwhile is skipped: its points are in the file it went into).
+points=$(ls data/archive | grep -vE '\.(summary|rollup)' | sed 's|^|data/archive/|' | xargs -P "$(nproc)" -n 20 sh -c \
+  'for f; do "$0" inspect "$f" 2> /dev/null | grep "points stored"; done' "$cli" |
+  awk '{ for (i = 1; i < NF; i++) if ($(i + 1) == "points") s += $i } END { printf "%d", s }')
+echo "totals: $readings readings written, $points points stored$(awk -v r="$readings" -v p="$points" \
+  'BEGIN { if (p) printf ", %.1f readings a point", r / p }')"

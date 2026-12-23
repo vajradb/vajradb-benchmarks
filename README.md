@@ -23,6 +23,7 @@ plant/target/release/plant check --tags 1000 --to 144 --dev 0.2       # against 
 5. the server stopped and started again: the time from its start to its `listening on` line, and its memory then;
 6. a year of one one-second tag loaded offline beside them (`YEAR`, profile `second`), then the queries of the user guide's Running the server, each asked `RUNS` times, the median and worst time of its whole answer: `/browse` at the root and of one unit, `/tags?search=` with text in 1 tag in 10,000 and in none, tag 0's `/recorded` and `/interpolated` over all its readings, `/wide` over 100 tags spread over the catalog, and `/plot`, `/time-weighted` and `/stats` over the one-second tag's year; then the server's memory;
 7. its answers checked over the HTTP API (`plant check`): a sample of tags over the whole history and every tag (or `LAST_DAY` of them) over the last day, against the readings regenerated from the seed. It fails if any reading is outside its tag's bound.
+8. the totals: every reading written (history, tail and the one-second tag's year) and the points the archive stores for them, counted with `vajradb-cli inspect` over each archive file, and readings a point. Every results page gives both for each run.
 
 ```sh
 VAJRADB_BIN=/path/to/release TAGS=100000 HISTORY=135 WORK=/tmp/plant plant/run.sh

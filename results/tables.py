@@ -71,6 +71,9 @@ def parse(release, run):
     checked = re.findall(r'checked \d+ tags, (\d+) readings .*: (\d+) outside', t)
     d['checked'] = sum(int(r) for r, _ in checked)
     d['outside'] = sum(int(o) for _, o in checked)
+    # Runs before the totals line was added have none: their tables leave the row out.
+    m = re.search(r'totals: (\d+) readings written, (\d+) points stored', t)
+    d['readings'], d['points'] = (int(m[1]), int(m[2])) if m else (None, None)
     d['steps'] = re.findall(r'\n  \d+ windows: memory (\d+) MB \(peak so far (\d+) MB\)', t)
     return d
 
@@ -111,7 +114,8 @@ def rows(D, windows):
         ('A year of a one-second tag: `/plot` / `/time-weighted` / `/stats`', lambda d: q(d, '/plot', '/time-weighted', '/stats')),
         ('Memory after the queries', lambda d: f"{d['after']} MB" if d['after'] else '—'),
         ('Readings checked, outside their bound', lambda d: f"{d['checked'] / 1e6:.1f} M, {d['outside']}" if d['checked'] else '—'),
-    ]
+    ] + ([('Readings written / points stored, readings a point', lambda d: f"{d['readings']:,} / {d['points']:,}, {d['readings'] / d['points']:.1f}" if d['points'] else '—')]
+         if any(d['points'] for d in D) else [])
 
 
 def grid(head, D, R):
