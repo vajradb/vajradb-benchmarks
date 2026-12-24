@@ -37,8 +37,8 @@
 #
 # What it prints goes to WORK/run.log too, beside samples.txt (each second: the time, the
 # server's VmRSS in kB, and from /metrics the last seal's end, the seals' total seconds,
-# their count, and the archive's data and late files) and probe.txt (each write of the
-# probe: when it was sent, its milliseconds).
+# their count, and the archive's data and late files, then VmRSS's anonymous and file-backed
+# parts in kB) and probe.txt (each write of the probe: when it was sent, its milliseconds).
 # It ends with the totals: readings written and points stored, and readings a point.
 set -euo pipefail
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
@@ -68,6 +68,9 @@ now() { date +%s.%N; }
 since() { awk -v a="$1" -v b="$(now)" 'BEGIN { printf "%.2f", b - a }'; }
 # rss: the server's resident memory in kB, as the OS reports it.
 rss() { awk '/^VmRSS/ { print $2 }' "/proc/$pid/status" 2> /dev/null || true; }
+# VmRSS's anonymous and file-backed parts in kB: mapped files count in VmRSS but are the
+# page cache, which the kernel takes back under pressure.
+rss_parts() { awk '/^RssAnon/ { a = $2 } /^RssFile/ { f = $2 } END { print a + 0, f + 0 }' "/proc/$pid/status" 2> /dev/null || echo 0 0; }
 mb() { awk -v k="$1" 'BEGIN { printf "%.0f MB", k * 1024 / 1e6 }'; }
 # disk: the data directory's size, its archive/ and catalog.redb (docs: Data on disk), and
 # bytes a reading of the readings written so far.
@@ -164,7 +167,7 @@ while kill -0 "$pid" 2> /dev/null; do
     /^vajradb_last_seal_timestamp_seconds / { e = $2 } /^vajradb_seal_duration_seconds_sum / { s = $2 }
     /^vajradb_seal_duration_seconds_count / { c = $2 }
     /^vajradb_archive_files\{kind="data"\} / { d = $2 } /^vajradb_archive_files\{kind="late"\} / { l = $2 }
-    END { printf "%.3f %.6f %d %d %d\n", e, s, c, d, l }')"
+    END { printf "%.3f %.6f %d %d %d", e, s, c, d, l }') $(rss_parts)"
   sleep 1
 done > samples.txt &
 sampler=$!

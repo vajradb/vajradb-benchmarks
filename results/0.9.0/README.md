@@ -1,6 +1,6 @@
 # 0.9.0
 
-Release [v0.9.0](https://github.com/vajradb/vajradb/releases/tag/v0.9.0). Each run's whole output is beside this page. 0.9.0 adds readings entered by hand, the time a state tag spent in each state, an MQTT topic map and OPC UA discovery settings. The plant profile writes numeric tags only, and the runs below show writing them where 0.8.0 had it, so 0.9.0 has no week or disk measurement of its own: [0.7.4's](../0.7.4/README.md) week and [0.7.7's](../0.7.7/README.md#disk-per-tag-2026-12-20) disk per tag stand for it.
+Release [v0.9.0](https://github.com/vajradb/vajradb/releases/tag/v0.9.0). Each run's whole output is beside this page. 0.9.0 adds readings entered by hand, the time a state tag spent in each state, an MQTT topic map and OPC UA discovery settings. The plant profile writes numeric tags only, and the runs below show writing them where 0.8.0 had it, so 0.9.0 has no week or disk-per-tag measurement of its own: [0.7.4's](../0.7.4/README.md) week and [0.7.7's](../0.7.7/README.md#disk-per-tag-2026-12-20) disk per tag stand for it. Its own long run is [a month of 10^6 tags](#a-month-of-106-tags-on-a-rented-server-2026-12-23), on a rented server.
 
 ## The plant profile over 64 seals, 2026-12-22
 
@@ -63,3 +63,46 @@ Writing, seals, mean memory and the queries moved within what one hosted run var
 Two runs at 10^6 tags wrote at half the rate of the others: [51077826090](https://github.com/vajradb/vajradb-benchmarks/actions/runs/51077826090) (ARM, 0.86 M readings/s, output [hosted-1e6-arm-8g-64-slow-runner.txt](hosted-1e6-arm-8g-64-slow-runner.txt)) and [51141230676](https://github.com/vajradb/vajradb-benchmarks/actions/runs/51141230676) (x86_64, 0.89 M readings/s, [hosted-1e6-64-slow-runner.txt](hosted-1e6-64-slow-runner.txt)). The runner, not the release, was slow: in the same runs the offline import of a year of a one-second tag, which uses no server, took 44.1 and 43.4 s, where every other run of this page, and every run at 10^6 tags since 0.7.8, took 13 to 26 s; the same release's other run of each configuration wrote at 1.81 and 1.86 M readings/s. Readings checked outside their bound in those two runs: 0.
 
 0.8.0 ran on the same kinds of runner in the same hour as the second batch, as a control ([51141249556](https://github.com/vajradb/vajradb-benchmarks/actions/runs/51141249556), [51141256981](https://github.com/vajradb/vajradb-benchmarks/actions/runs/51141256981), [51141265314](https://github.com/vajradb/vajradb-benchmarks/actions/runs/51141265314), [51141272881](https://github.com/vajradb/vajradb-benchmarks/actions/runs/51141272881), [51141280949](https://github.com/vajradb/vajradb-benchmarks/actions/runs/51141280949); output in [control-0.8.0/](control-0.8.0/)): 1.2, 1.95, 1.74, 1.96 and 1.72 M readings/s in the order of the table above. The first batch's other runs: [51077782964](https://github.com/vajradb/vajradb-benchmarks/actions/runs/51077782964), [51077793043](https://github.com/vajradb/vajradb-benchmarks/actions/runs/51077793043), [51077816802](https://github.com/vajradb/vajradb-benchmarks/actions/runs/51077816802).
+
+## A month of 10^6 tags on a rented server, 2026-12-23
+
+The `x86_64-unknown-linux-gnu` archive; this repository at `4c1efd6`; a Hetzner Cloud `ccx33` in Hillsboro: 8 dedicated vCPUs (AMD EPYC-Milan, 4 cores × 2 threads), 32 GB, Ubuntu 24.04, the data directory on the server's own SSD; started and fetched with `plant/remote.sh`. Output: [month-1e6-ccx33.txt](month-1e6-ccx33.txt).
+
+```sh
+plant/remote.sh start HOST v0.9.0 TAGS=1000000 HISTORY=0 TAIL=4464 SEAL_EVERY=15 LAST_DAY=10000
+```
+
+The week of [0.7.4](../0.7.4/README.md) on the same kind of server, run for 31 days of readings instead of 7: 4,464 windows of 600 s, each written within a 15 s interval, so 40 times real time, 1.07 × 10^11 readings through the server's HTTP API.
+
+<!-- table month-1e6-ccx33 0.9.0 -->
+|  | 10^6, a month |
+|---|---|
+| Defining the tags (`settings --dir`) | 16.3 s |
+| Writing through the server | 2.4 M readings/s (9.9 s a window), 3.6 cores |
+| Windows that waited past their interval for a seal | 63 of 4,464, the longest 10.4 s more |
+| Server memory while writing, mean / peak | 2,298 / 4,707 MB |
+| Seals, mean / longest (`vajradb_seal_duration_seconds`) | 11.3 / 12.7 s, none longer than the interval |
+| Write latency, median / 99th percentile / worst | 5.4 / 29.6 / 402 ms |
+| … of those sent while a seal ran | 8.7 / 31.1 / 402 ms |
+| Data directory at the end, and bytes a reading | 39.42 GB, 0.37 |
+| Opening: to listening, memory then | 9.9 s, 78 MB |
+| `/browse`, the root / a unit | 0.3 / 0.2 ms |
+| `/tags?search=`, 1 tag in 10^4 / none | 2.0 / 0.2 ms |
+| `/recorded` / `/interpolated`, tag 0's 4,464 windows | 27.4 / 24.8 ms |
+| `/wide`, 100 tags | 1,098 ms |
+| A year of a one-second tag: `/plot` / `/time-weighted` / `/stats` | 30.0 / 0.2 / 30.6 ms |
+| Memory after the queries | 108 MB |
+| Readings checked, outside their bound | 141.7 M, 0 |
+| Readings written / points stored, readings a point | 107,167,536,108 / 29,077,605,551, 3.7 |
+
+Server memory over the run, every 64 windows (MB; peak so far in brackets): 942 (3,028), 963 (3,042), 1,453 (3,092), 1,543 (3,092), 1,473 (3,092), 1,486 (3,092), 948 (3,110), 975 (3,110), 1,276 (3,110), 1,427 (3,110), 1,494 (3,206), 1,198 (3,379), 1,487 (3,379), 989 (3,379), 1,227 (3,379), 1,494 (3,379), 1,040 (3,379), 955 (3,530), 988 (3,530), 1,563 (3,530), 1,309 (3,530), 1,561 (3,530), 1,045 (3,530), 1,383 (3,530), 1,644 (3,736), 1,022 (3,736), 1,744 (3,861), 1,044 (3,861), 1,071 (3,861), 993 (3,861), 1,017 (3,861), 1,764 (3,861), 1,561 (3,861), 1,042 (3,861), 2,330 (3,861), 1,415 (3,940), 1,870 (3,940), 1,970 (3,940), 2,161 (3,940), 1,890 (3,940), 1,700 (4,018), 1,375 (4,018), 1,445 (4,018), 2,156 (4,018), 1,591 (4,019), 1,429 (4,019), 2,094 (4,019), 1,424 (4,019), 1,069 (4,128), 1,769 (4,235), 1,166 (4,235), 1,327 (4,235), 1,395 (4,371), 2,613 (4,371), 2,000 (4,371), 1,668 (4,371), 2,153 (4,371), 1,638 (4,384), 2,143 (4,384), 1,923 (4,384), 2,029 (4,418), 1,352 (4,707), 1,192 (4,707), 2,094 (4,707), 1,079 (4,707), 1,501 (4,707), 2,515 (4,707), 1,929 (4,707), 2,393 (4,707), 1,700 (4,707).
+<!-- end -->
+
+The checks: 1,000 tags over the whole month and 10,000 over its last day, 141.7 million readings, none outside its bound.
+
+Writing over a month went as over a week: 2.4 million readings a second taken in over HTTP, 9.9 s of each 15 s interval, seals of 11.3 s on average and never longer than the interval, and the probe's writes at a median of 5.4 ms and a 99th percentile of 29.6 ms, all as in 0.7.4's week on the same server. The directory ended at 39.4 GB, 0.37 bytes a reading, as the week's 8.9 GB was: the month cost the week's bytes for each reading. The year of a one-second tag loaded offline after the month in 70 s.
+
+Memory averaged 2.3 GB. Its peaks came as the server tidied its files after seals, and rose through the month: 3.1 GB in the first days, 3.9 GB by the middle, 4.7 GB at the end. Between them the server held 1 to 2.6 GB.
+
+Opening the month's directory took 9.9 s, and `/wide` over the whole month 1.1 s for 100 tags, against 1.5 s and 169 ms over the week: both read 4.4 times the data.
+

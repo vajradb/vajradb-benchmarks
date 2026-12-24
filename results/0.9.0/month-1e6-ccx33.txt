@@ -1,0 +1,118 @@
+vajradb-cli 0.9.0
+machine: CPU(s):                                  8
+machine: Model name:                              AMD EPYC-Milan Processor
+machine: Thread(s) per core:                      2
+machine: Core(s) per socket:                      4
+machine: Socket(s):                               1
+machine: Hypervisor vendor:                       KVM
+machine: L3 cache:                                32 MiB (1 instance)
+machine: Mem:           31335         673       30580           4         463       30661
+machine: Swap:              0           0           0
+machine: /dev/sda1      ext4  225G  1.4G  215G   1% /
+machine: 6.8.0-155-generic
+machine: PRETTY_NAME="Ubuntu 24.04.5 LTS"
+bound: dev 0.2 step 0.01 (plant profile)
+1000001 tags' settings set, 1000001 of them new
+define: 16.26 s (settings --dir), catalog.redb 280408064 bytes
+through the server, 4464 windows, one each 15 s seal
+  64 windows: memory 942 MB (peak so far 3028 MB), directory 1738550924 bytes (archive/ 1004515800, catalog.redb 280408064), 1.132 bytes a reading
+  128 windows: memory 963 MB (peak so far 3042 MB), directory 2236213612 bytes (archive/ 1456336052, catalog.redb 280408064), 0.728 bytes a reading
+  192 windows: memory 1453 MB (peak so far 3092 MB), directory 2743754800 bytes (archive/ 1900033796, catalog.redb 280408064), 0.595 bytes a reading
+  256 windows: memory 1543 MB (peak so far 3092 MB), directory 3516513044 bytes (archive/ 2660071188, catalog.redb 280408064), 0.572 bytes a reading
+  320 windows: memory 1473 MB (peak so far 3092 MB), directory 4042538032 bytes (archive/ 3186095996, catalog.redb 280408064), 0.526 bytes a reading
+  384 windows: memory 1486 MB (peak so far 3092 MB), directory 4593974548 bytes (archive/ 3908902196, catalog.redb 280408064), 0.498 bytes a reading
+  448 windows: memory 948 MB (peak so far 3110 MB), directory 4949755256 bytes (archive/ 4247881848, catalog.redb 280408064), 0.460 bytes a reading
+  512 windows: memory 975 MB (peak so far 3110 MB), directory 5413216268 bytes (archive/ 4641499188, catalog.redb 280408064), 0.441 bytes a reading
+  576 windows: memory 1276 MB (peak so far 3110 MB), directory 5886380832 bytes (archive/ 5085382108, catalog.redb 280408064), 0.426 bytes a reading
+  640 windows: memory 1427 MB (peak so far 3110 MB), directory 6563263868 bytes (archive/ 5706822120, catalog.redb 280408064), 0.427 bytes a reading
+  704 windows: memory 1494 MB (peak so far 3206 MB), directory 7196766440 bytes (archive/ 6340324512, catalog.redb 280408064), 0.426 bytes a reading
+  768 windows: memory 1198 MB (peak so far 3379 MB), directory 7417872068 bytes (archive/ 6800483316, catalog.redb 280408064), 0.402 bytes a reading
+  832 windows: memory 1487 MB (peak so far 3379 MB), directory 7950830276 bytes (archive/ 7218715356, catalog.redb 280408064), 0.398 bytes a reading
+  896 windows: memory 989 MB (peak so far 3379 MB), directory 8659339664 bytes (archive/ 7884262380, catalog.redb 280408064), 0.403 bytes a reading
+  960 windows: memory 1227 MB (peak so far 3379 MB), directory 9303260992 bytes (archive/ 8482101152, catalog.redb 280408064), 0.404 bytes a reading
+  1024 windows: memory 1494 MB (peak so far 3379 MB), directory 9813861700 bytes (archive/ 8957419880, catalog.redb 280408064), 0.399 bytes a reading
+  1088 windows: memory 1040 MB (peak so far 3379 MB), directory 10139276480 bytes (archive/ 9282834480, catalog.redb 280408064), 0.388 bytes a reading
+  1152 windows: memory 955 MB (peak so far 3530 MB), directory 10809630100 bytes (archive/ 10128637952, catalog.redb 280408064), 0.391 bytes a reading
+  1216 windows: memory 988 MB (peak so far 3530 MB), directory 11221938236 bytes (archive/ 10491259488, catalog.redb 280408064), 0.385 bytes a reading
+  1280 windows: memory 1563 MB (peak so far 3530 MB), directory 12010823948 bytes (archive/ 11253507552, catalog.redb 280408064), 0.391 bytes a reading
+  1344 windows: memory 1309 MB (peak so far 3530 MB), directory 12371329936 bytes (archive/ 11550410144, catalog.redb 280408064), 0.384 bytes a reading
+  1408 windows: memory 1561 MB (peak so far 3530 MB), directory 13281443560 bytes (archive/ 12425001740, catalog.redb 280408064), 0.393 bytes a reading
+  1472 windows: memory 1045 MB (peak so far 3530 MB), directory 13684786224 bytes (archive/ 12828344224, catalog.redb 280408064), 0.387 bytes a reading
+  1536 windows: memory 1383 MB (peak so far 3530 MB), directory 14221150008 bytes (archive/ 13508956228, catalog.redb 280408064), 0.386 bytes a reading
+  1600 windows: memory 1644 MB (peak so far 3736 MB), directory 14843211080 bytes (archive/ 14109175992, catalog.redb 280408064), 0.387 bytes a reading
+  1664 windows: memory 1022 MB (peak so far 3736 MB), directory 15457322148 bytes (archive/ 14670004180, catalog.redb 280408064), 0.387 bytes a reading
+  1728 windows: memory 1744 MB (peak so far 3861 MB), directory 16240658016 bytes (archive/ 15406057468, catalog.redb 280408064), 0.392 bytes a reading
+  1792 windows: memory 1044 MB (peak so far 3861 MB), directory 16653593736 bytes (archive/ 15797151880, catalog.redb 280408064), 0.387 bytes a reading
+  1856 windows: memory 1071 MB (peak so far 3861 MB), directory 17018742792 bytes (archive/ 16162300756, catalog.redb 280408064), 0.382 bytes a reading
+  1920 windows: memory 993 MB (peak so far 3861 MB), directory 17726558024 bytes (archive/ 17001643500, catalog.redb 280408064), 0.385 bytes a reading
+  1984 windows: memory 1017 MB (peak so far 3861 MB), directory 18157884908 bytes (archive/ 17394568284, catalog.redb 280408064), 0.381 bytes a reading
+  2048 windows: memory 1764 MB (peak so far 3861 MB), directory 18822194228 bytes (archive/ 18031276008, catalog.redb 280408064), 0.383 bytes a reading
+  2112 windows: memory 1561 MB (peak so far 3861 MB), directory 19521642220 bytes (archive/ 18668800652, catalog.redb 280408064), 0.385 bytes a reading
+  2176 windows: memory 1042 MB (peak so far 3861 MB), directory 19929374600 bytes (archive/ 19072932672, catalog.redb 280408064), 0.382 bytes a reading
+  2240 windows: memory 2330 MB (peak so far 3861 MB), directory 20560961208 bytes (archive/ 19867008376, catalog.redb 280408064), 0.382 bytes a reading
+  2304 windows: memory 1415 MB (peak so far 3940 MB), directory 21045009388 bytes (archive/ 20248330916, catalog.redb 280408064), 0.381 bytes a reading
+  2368 windows: memory 1870 MB (peak so far 3940 MB), directory 21741234764 bytes (archive/ 20895113568, catalog.redb 280408064), 0.383 bytes a reading
+  2432 windows: memory 1970 MB (peak so far 3940 MB), directory 22149501228 bytes (archive/ 21293059336, catalog.redb 280408064), 0.379 bytes a reading
+  2496 windows: memory 2161 MB (peak so far 3940 MB), directory 22647882724 bytes (archive/ 21933288788, catalog.redb 280408064), 0.378 bytes a reading
+  2560 windows: memory 1890 MB (peak so far 3940 MB), directory 23328606696 bytes (archive/ 22572010480, catalog.redb 280408064), 0.380 bytes a reading
+  2624 windows: memory 1700 MB (peak so far 4018 MB), directory 23963576964 bytes (archive/ 23176499044, catalog.redb 280408064), 0.381 bytes a reading
+  2688 windows: memory 1375 MB (peak so far 4018 MB), directory 24585898548 bytes (archive/ 23744337616, catalog.redb 280408064), 0.381 bytes a reading
+  2752 windows: memory 1445 MB (peak so far 4018 MB), directory 25233280580 bytes (archive/ 24376838688, catalog.redb 280408064), 0.382 bytes a reading
+  2816 windows: memory 2156 MB (peak so far 4018 MB), directory 25695051244 bytes (archive/ 24838609172, catalog.redb 280408064), 0.380 bytes a reading
+  2880 windows: memory 1591 MB (peak so far 4019 MB), directory 26186191972 bytes (archive/ 25485278756, catalog.redb 280408064), 0.379 bytes a reading
+  2944 windows: memory 1429 MB (peak so far 4019 MB), directory 26798100488 bytes (archive/ 26039100144, catalog.redb 280408064), 0.379 bytes a reading
+  3008 windows: memory 2094 MB (peak so far 4019 MB), directory 27202365372 bytes (archive/ 26394646348, catalog.redb 280408064), 0.377 bytes a reading
+  3072 windows: memory 1424 MB (peak so far 4019 MB), directory 28027946920 bytes (archive/ 27173425268, catalog.redb 280408064), 0.380 bytes a reading
+  3136 windows: memory 1069 MB (peak so far 4128 MB), directory 28423685156 bytes (archive/ 27567243192, catalog.redb 280408064), 0.378 bytes a reading
+  3200 windows: memory 1769 MB (peak so far 4235 MB), directory 28738750500 bytes (archive/ 28049837956, catalog.redb 280408064), 0.374 bytes a reading
+  3264 windows: memory 1166 MB (peak so far 4235 MB), directory 29504316436 bytes (archive/ 28768361288, catalog.redb 280408064), 0.377 bytes a reading
+  3328 windows: memory 1327 MB (peak so far 4235 MB), directory 29889311768 bytes (archive/ 29105594016, catalog.redb 280408064), 0.374 bytes a reading
+  3392 windows: memory 1395 MB (peak so far 4371 MB), directory 30681191280 bytes (archive/ 29862191584, catalog.redb 280408064), 0.377 bytes a reading
+  3456 windows: memory 2613 MB (peak so far 4371 MB), directory 31146103596 bytes (archive/ 30289661740, catalog.redb 280408064), 0.376 bytes a reading
+  3520 windows: memory 2000 MB (peak so far 4371 MB), directory 31943543088 bytes (archive/ 31087101052, catalog.redb 280408064), 0.378 bytes a reading
+  3584 windows: memory 1668 MB (peak so far 4371 MB), directory 32102914036 bytes (archive/ 31388560040, catalog.redb 280408064), 0.373 bytes a reading
+  3648 windows: memory 2153 MB (peak so far 4371 MB), directory 32750316888 bytes (archive/ 31980519904, catalog.redb 280408064), 0.374 bytes a reading
+  3712 windows: memory 1638 MB (peak so far 4384 MB), directory 33318270432 bytes (archive/ 32503110964, catalog.redb 280408064), 0.374 bytes a reading
+  3776 windows: memory 2143 MB (peak so far 4384 MB), directory 33952783896 bytes (archive/ 33096342076, catalog.redb 280408064), 0.375 bytes a reading
+  3840 windows: memory 1923 MB (peak so far 4384 MB), directory 34531844236 bytes (archive/ 33675402272, catalog.redb 280408064), 0.375 bytes a reading
+  3904 windows: memory 2029 MB (peak so far 4418 MB), directory 35006449180 bytes (archive/ 34290175124, catalog.redb 280408064), 0.374 bytes a reading
+  3968 windows: memory 1352 MB (peak so far 4707 MB), directory 35376953780 bytes (archive/ 34616277324, catalog.redb 280408064), 0.371 bytes a reading
+  4032 windows: memory 1192 MB (peak so far 4707 MB), directory 36083227436 bytes (archive/ 35297349540, catalog.redb 280408064), 0.373 bytes a reading
+  4096 windows: memory 2094 MB (peak so far 4707 MB), directory 36731706584 bytes (archive/ 35878385028, catalog.redb 280408064), 0.374 bytes a reading
+  4160 windows: memory 1079 MB (peak so far 4707 MB), directory 37074878424 bytes (archive/ 36218436496, catalog.redb 280408064), 0.371 bytes a reading
+  4224 windows: memory 1501 MB (peak so far 4707 MB), directory 37908800688 bytes (archive/ 37232128756, catalog.redb 280408064), 0.374 bytes a reading
+  4288 windows: memory 2515 MB (peak so far 4707 MB), directory 38253642904 bytes (archive/ 37528728380, catalog.redb 280408064), 0.372 bytes a reading
+  4352 windows: memory 1929 MB (peak so far 4707 MB), directory 38885629364 bytes (archive/ 38118952536, catalog.redb 280408064), 0.372 bytes a reading
+  4416 windows: memory 2393 MB (peak so far 4707 MB), directory 39468808860 bytes (archive/ 38659889740, catalog.redb 280408064), 0.372 bytes a reading
+  4464 windows: memory 1700 MB (peak so far 4707 MB), directory 40225646696 bytes (archive/ 39375445296, catalog.redb 280408064), 0.375 bytes a reading
+writing: 9.89 s a window on average, 2427632 readings a second
+server CPU while writing: 3.58 cores on average
+windows whose writing took longer than the interval: 0 of 4464
+windows that waited past their interval for a seal: 63 of 4464, the longest 10.4203 s more
+seals: 4476, 11.32 s on average, the longest 12.73 s, 0 longer than the interval
+memory while writing: mean 2298 MB, peak 4707 MB (VmRSS, 39956 samples a second apart)
+write latency, a reading of one tag every 0.1 s (POST /readings, or /points before it):
+  all: 669615 writes, median 5.4 ms, 99th percentile 29.6 ms, worst 401.6 ms
+  sent while a seal ran: 505145 writes, median 8.7 ms, 99th percentile 31.1 ms, worst 401.6 ms
+disk: directory 39419533744 bytes (archive/ 39139129776, catalog.redb 280403968), 0.368 bytes a reading
+opening: 9.88 s to listening, memory then 78 MB
+1 tags' settings set, 1 of them new
+31536000 readings of 1 tags from 1 files
+offline, 52560 windows of a one-second tag: 70.2 s, 449359 readings a second from 1 parts
+queries, 5 each (tag 0 over its 4464 windows; /plot, /time-weighted and /stats over 52560 windows of second/a000/u00/t00):
+  /browse, the root        median      0.3 ms, worst      2.3 ms
+  /browse, a unit          median      0.2 ms, worst      0.3 ms
+  /tags?search= 1 in 10^4  median      2.0 ms, worst      4.0 ms
+  /tags?search= none       median      0.2 ms, worst      0.2 ms
+  /recorded                median     27.4 ms, worst     98.6 ms
+  /interpolated            median     24.8 ms, worst     25.2 ms
+  /wide, 100 tags          median   1098.4 ms, worst   4735.7 ms
+  /plot                    median     30.0 ms, worst     33.8 ms
+  /time-weighted           median      0.2 ms, worst      0.3 ms
+  /stats                   median     30.6 ms, worst     30.9 ms
+memory after the queries: 108 MB
+check: 1000 tags over the whole history
+checked 1000 tags, 107136108 readings against 29606342 stored points: 0 outside their bound
+check: 10000 tags over the last day
+checked 10000 tags, 34560270 readings against 18753855 stored points: 0 outside their bound
+totals: 107167536108 readings written, 29077605551 points stored, 3.7 readings a point
