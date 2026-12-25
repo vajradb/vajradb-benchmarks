@@ -266,6 +266,10 @@ echo "queries, $runs each (tag 0 over its $end windows; /plot, /time-weighted an
 "$plant" time --server "$url" --runs "$runs" "${paths[@]}" | awk -v names="$(printf '%s\n' "${names[@]}")" '
   BEGIN { split(names, n, "\n") } { printf "  %-24s median %8.1f ms, worst %8.1f ms\n", n[NR], $2, $3 }'
 echo "memory after the queries: $(mb "$(rss)")"
+# Again 3 s later: a server hands freed memory back to the OS from time to time, so one
+# sample right after the queries can fall before or after that.
+sleep 3
+echo "memory 3 s after the queries: $(mb "$(rss)")"
 
 check() {
   local pids=() k

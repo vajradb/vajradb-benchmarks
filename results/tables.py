@@ -74,6 +74,7 @@ def parse(release, run):
     d['q'] = {k.strip(): float(v) for k, v in re.findall(r'\n  (/[^\n]*?)\s+median\s+([\d.]+) ms', t)}
     # A run stopped before its queries has none of the lines from here on.
     d['after'], = g(r'memory after the queries: (\d+) MB', int, need=False)
+    d['after3'], = g(r'memory 3 s after the queries: (\d+) MB', int, need=False)
     checked = re.findall(r'checked \d+ tags, (\d+) readings .*: (\d+) outside', t)
     d['checked'] = sum(int(r) for r, _ in checked)
     d['outside'] = sum(int(o) for _, o in checked)
@@ -118,7 +119,7 @@ def rows(D, windows):
         (f"`/recorded` / `/interpolated`, tag 0's {windows} windows", lambda d: q(d, '/recorded', '/interpolated')),
         ('`/wide`, 100 tags', lambda d: q(d, '/wide, 100 tags')),
         ('A year of a one-second tag: `/plot` / `/time-weighted` / `/stats`', lambda d: q(d, '/plot', '/time-weighted', '/stats')),
-        ('Memory after the queries', lambda d: f"{d['after']} MB" if d['after'] else '—'),
+        ('Memory after the queries', lambda d: (f"{d['after']} MB" if d['after'] else '—') + (f", {d['after3']} MB 3 s later" if d['after3'] else '')),
         ('Readings checked, outside their bound', lambda d: f"{d['checked'] / 1e6:.1f} M, {d['outside']}" if d['checked'] else '—'),
     ] + ([('Readings written / points stored, readings a point', lambda d: f"{d['readings']:,} / {d['points']:,}, {d['readings'] / d['points']:.1f}" if d['points'] else '—')]
          if any(d['points'] for d in D) else [])
