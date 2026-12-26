@@ -84,8 +84,12 @@ pids+=($!); up plant.log $! test -s plant.json
   "$server" --version
   "$ollama" --version 2> /dev/null | sed 's/^/ollama: /'
   for c in $clients; do echo "$c: $(if [ "$c" = goose ]; then "$GOOSE" --version; else "$OPENCODE" --version; fi)"; done
-  lscpu | sed -n 's/^Model name: */CPU: /p;s/^CPU(s): */cores: /p'
-  free -g | awk '/^Mem/ { print "memory: " $2 " GB" }'; echo; } | sed '/./s/$/  /' | tee answers.md
+  lscpu | sed -n 's/^Model name: */CPU: /p;s/^CPU(s): */cores: /p;s/^Thread(s) per core: */threads per core: /p;s/^Hypervisor vendor: */hypervisor: /p'
+  echo "vector: $(grep -m1 -owE 'avx2|avx512f|sve|asimd' /proc/cpuinfo | sort -u | tr '\n' ' ')"
+  free -g | awk '/^Mem/ { print "memory: " $2 " GB" }'
+  echo "GPU: $(nvidia-smi --query-gpu=name,memory.total --format=csv,noheader 2> /dev/null || echo none found)"
+  df -h --output=fstype,size . | awk 'NR == 2 { print "disk: " $1 ", " $2 }'
+  echo "OS: $(. /etc/os-release && echo "$PRETTY_NAME"), kernel $(uname -r)"; echo; } | sed '/./s/$/  /' | tee answers.md
 for m in $models; do
   name=plant-$(echo "$m" | tr -c 'a-zA-Z0-9.\n' '-')
   sed -e "s|^FROM .*|FROM $m|" ${CTX:+-e "s|num_ctx .*|num_ctx $CTX|"} ${THREADS:+-e "s|num_thread .*|num_thread $THREADS|"} \

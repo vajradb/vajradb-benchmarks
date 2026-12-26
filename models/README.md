@@ -20,14 +20,14 @@ VAJRADB_BIN=/path/to/release WORK=/tmp/models models/run.sh
 
 The answers are in `answers.md` in `WORK`, each beside the right one and a first score, for you to [score](#scoring). Models like to repeat a tag's storage settings, which no question asks for: [`redact.py`](redact.py) leaves them out, and marks where. `MODELS="qwen3.5:9b gpt-oss:20b"`, `CLIENTS=goose` and `QUESTIONS="1 5"` choose what is asked; `run.sh` lists every setting. It deletes `WORK` first, uses port 18650, and keeps the clients' settings and sessions in `WORK`, not in your home directory.
 
-**How long it takes**: without a GPU, on 24 cores, six questions took 11 to 16 minutes in goose and 17 to 46 in opencode, by model, in the run of 2026-12-25. With opencode given its titles, as `run.sh` does, `qwen3.5:4b` took 10 minutes in goose and 15 in opencode against VajraDB 0.11.0. A question stops after 10 minutes (`LIMIT`).
+**How long it takes**: without a GPU, on 24 cores, six questions took 11 to 16 minutes in goose and 17 to 46 in opencode, by model, in the run of 2026-12-25. With opencode given its titles, as `run.sh` does, `qwen3.5:4b` took 10 minutes in goose and 15 in opencode against VajraDB 0.11.0. On a rented server with 16 AMD EPYC-Milan cores, against 0.12.0, six questions took 6 to 16 minutes in goose and 7 to 9 in opencode, by model ([2026-12-26](../results/models/2026-12-26/README.md)). A question stops after 10 minutes (`LIMIT`). The top of `answers.md` names the machine: CPU, cores, vector instructions, memory, GPU, disk and OS.
 
 **To repeat a published run**, note that:
 
 - the models answer differently each time, and one try a question shows what can go wrong, not how often;
-- both runs used development builds of the server, named on their pages. How it words its answers matters to a small model, so expect other scores from a release: 0.11.0 gives times over MCP as milliseconds, which `qwen3.5:4b` turned into wrong dates or left as they were;
+- the runs of 2026-12-24 and 2026-12-25 used development builds of the server, named on their pages; that of 2026-12-26 used the 0.12.0 release. How the server words its answers matters to a small model: 0.11.0 gives times over MCP as milliseconds, which `qwen3.5:4b` turned into wrong dates or left as they were;
 - questions 3, 4 and 6 said "yesterday" to models of 4B and less: `DAY=yesterday`;
-- opencode was left to ask the model for a title before each answer, which took minutes: `TITLE=0`. By default `run.sh` gives the title.
+- on 2026-12-25 opencode was left to ask the model for a title before each answer, which took minutes: `TITLE=0`. By default `run.sh` gives the title, as on 2026-12-26.
 
 ## The plant
 

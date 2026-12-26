@@ -7,6 +7,7 @@ Each release has a page in `results/<release>/` with its runs' tables, their who
 ## Releases
 
 <!-- releases -->
+- [0.12.0](results/0.12.0/README.md): hosted runs of 64 seals at 10^4 to 10^6 tags.
 - [0.11.0](results/0.11.0/README.md): hosted runs of 64 seals at 10^4 to 10^6 tags.
 - [0.10.3](results/0.10.3/README.md): hosted runs of 64 seals at 10^4 to 10^6 tags, a month of 10^6 tags on a rented server.
 - [0.9.0](results/0.9.0/README.md): hosted runs of 64 seals at 10^4 to 10^6 tags, a month of 10^6 tags on a rented server.
@@ -24,8 +25,9 @@ Each release has a page in `results/<release>/` with its runs' tables, their who
 
 ## Local AI models
 
-Which models that run on your own computer can answer questions from VajraDB through its MCP tools: six questions each, scored by a person, by the rules in [models/README.md](models/README.md#scoring). Unlike every other figure here, these two runs used development builds of the server, named on their pages, not published releases.
+Which models that run on your own computer can answer questions from VajraDB through its MCP tools: six questions each, scored by a person, by the rules in [models/README.md](models/README.md#scoring). The runs of 2026-12-24 and 2026-12-25 used development builds of the server, named on their pages; that of 2026-12-26 used the 0.12.0 release.
 
+- [2026-12-26](results/models/2026-12-26/README.md): Qwen 3.5 4B and 9B and gpt-oss 20B, in goose and opencode, against the 0.12.0 release on a rented server, with every answer.
 - [2026-12-25](results/models/2026-12-25/README.md): Qwen 3.5 4B and 9B and gpt-oss 20B, in goose and opencode, with every answer.
 - [2026-12-24](results/models/2026-12-24/README.md): the same and Granite 4 micro and Nemotron 3.5 Lightning 30B, the scores only.
 
