@@ -56,6 +56,16 @@ VAJRADB_BIN=/path/to/release TAGS=1000 DAYS=7 WORK=/tmp/disk disk/run.sh
 
 The user guide's sizing page plans with these figures. With few tags a directory is small enough that its fixed costs show, so use a thousand tags or more.
 
+## Local AI models
+
+[`models/`](models/README.md) asks AI models that run on your own computer six questions about a small made-up plant, through VajraDB's MCP server and two MCP clients, goose and opencode, and records what they call and answer:
+
+```sh
+VAJRADB_BIN=/path/to/release MODELS=qwen3.5:4b WORK=/tmp/models models/run.sh
+```
+
+It needs Ollama and a client, no GPU, and 10 minutes to an hour a model. [RESULTS.md](RESULTS.md#local-ai-models) has the runs so far.
+
 ## On a machine of your own
 
 [`plant/remote.sh`](plant/remote.sh) runs `run.sh` on another machine over SSH, for runs longer than a hosted runner allows. Rent or set up the machine yourself (Linux with glibc 2.34 or later), unpack a release for its architecture here, and:

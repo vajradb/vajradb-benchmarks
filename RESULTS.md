@@ -1,6 +1,6 @@
 # Results
 
-Every figure here comes from a run of this repository's benchmark with a published VajraDB release, and can be repeated with the settings given: the run's link, or the output kept in `results/`, has its whole output. Figures are taken from outside, as any user could: wall time, the server's resident memory (`VmRSS`), the data directory's size (`du`), the HTTP API and the server's documented `/metrics`.
+Every figure here, but for the [local AI models](#local-ai-models), comes from a run of this repository's benchmark with a published VajraDB release, and can be repeated with the settings given: the run's link, or the output kept in `results/`, has its whole output. Figures are taken from outside, as any user could: wall time, the server's resident memory (`VmRSS`), the data directory's size (`du`), the HTTP API and the server's documented `/metrics`.
 
 Each release has a page in `results/<release>/` with its runs' tables, their whole output, and its change from the release before, run with the same settings on the same kind of machine. [results/trends.md](results/trends.md) has each kind of run release by release. The tables are generated from the outputs by `results/tables.py`.
 
@@ -21,6 +21,13 @@ Each release has a page in `results/<release>/` with its runs' tables, their who
 - [0.7.2](results/0.7.2/README.md): hosted runs of 64 seals at 10^4 to 10^6 tags, a week of 10^6 tags.
 - [0.7.1](results/0.7.1/README.md): hosted runs of 64 seals at 10^4 to 10^6 tags.
 <!-- end -->
+
+## Local AI models
+
+Which models that run on your own computer can answer questions from VajraDB through its MCP tools: six questions each, scored by a person, by the rules in [models/README.md](models/README.md#scoring). Unlike every other figure here, these two runs used development builds of the server, named on their pages, not published releases.
+
+- [2026-12-25](results/models/2026-12-25/README.md): Qwen 3.5 4B and 9B and gpt-oss 20B, in goose and opencode, with every answer.
+- [2026-12-24](results/models/2026-12-24/README.md): the same and Granite 4 micro and Nemotron 3.5 Lightning 30B, the scores only.
 
 ## Machines
 

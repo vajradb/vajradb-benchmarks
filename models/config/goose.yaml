@@ -1,0 +1,21 @@
+GOOSE_PROVIDER: ollama
+GOOSE_MODEL: plant
+GOOSE_MODE: auto
+GOOSE_TELEMETRY_ENABLED: false
+extensions:
+  developer: {type: platform, name: developer, enabled: false, bundled: true}
+  analyze: {type: platform, name: analyze, enabled: false, bundled: true}
+  apps: {type: platform, name: apps, enabled: false, bundled: true}
+  extensionmanager: {type: platform, name: extensionmanager, enabled: false, bundled: true}
+  scheduler: {type: platform, name: scheduler, enabled: false, bundled: true}
+  summon: {type: platform, name: summon, enabled: false, bundled: true}
+  vajradb:
+    type: streamable_http
+    name: vajradb
+    enabled: true
+    uri: "https://localhost:18650/mcp"
+    headers:
+      Authorization: "Bearer ${VAJRADB_TOKEN}"
+    env_keys: [VAJRADB_TOKEN]
+    timeout: 300
+    available_tools: [browse, find_tags, describe_tag, snapshot, stats, recorded, plot, sql]

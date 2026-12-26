@@ -1,0 +1,31 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "providers": { "ollama": { "settings": { "baseURL": "{env:OLLAMA_URL}/v1" } } },
+  // Only the models Ollama runs here: opencode 2.6.7 reads "policies", 2.0.18 the one under
+  // "experimental". run.sh stops if opencode still offers any other model.
+  "policies": [
+    { "action": "provider.use", "resource": "*", "effect": "deny" },
+    { "action": "provider.use", "resource": "ollama", "effect": "allow" }
+  ],
+  "experimental": {
+    "policies": [
+      { "action": "provider.use", "resource": "*", "effect": "deny" },
+      { "action": "provider.use", "resource": "ollama", "effect": "allow" }
+    ]
+  },
+  "permissions": [
+    { "action": "*", "resource": "*", "effect": "deny" },
+    { "action": "vajradb_*", "resource": "*", "effect": "allow" }
+  ],
+  "mcp": {
+    "servers": {
+      "vajradb": {
+        "type": "remote",
+        "url": "https://localhost:18650/mcp",
+        "oauth": false,
+        "codemode": false,
+        "headers": { "Authorization": "Bearer {env:VAJRADB_TOKEN}" }
+      }
+    }
+  }
+}

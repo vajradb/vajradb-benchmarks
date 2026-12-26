@@ -1,0 +1,6 @@
+Which tags measure temperature in area 1?
+What is the reactor outlet temperature right now?
+What was the highest reactor R-1 outlet temperature {day} (UTC), and at what time?
+Give the average cooling water flow to R-1 for each hour from 12:00 to 18:00 UTC {day}.
+Which tags have stopped updating, and since when?
+The reactor R-1 outlet temperature rose {day} around 14:00 UTC. Look at the other area 1 tags over the same time and say what the likely cause was.
