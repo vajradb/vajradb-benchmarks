@@ -18,7 +18,7 @@ ollama pull qwen3.5:4b
 VAJRADB_BIN=/path/to/release WORK=/tmp/models models/run.sh
 ```
 
-The answers are in `answers.md` in `WORK`, each beside the right one, for you to [score](#scoring). `MODELS="qwen3.5:9b gpt-oss:20b"`, `CLIENTS=goose` and `QUESTIONS="1 5"` choose what is asked; `run.sh` lists every setting. It deletes `WORK` first, uses port 18650, and keeps the clients' settings and sessions in `WORK`, not in your home directory.
+The answers are in `answers.md` in `WORK`, each beside the right one and a first score, for you to [score](#scoring). Models like to repeat a tag's storage settings, which no question asks for: [`redact.py`](redact.py) leaves them out, and marks where. `MODELS="qwen3.5:9b gpt-oss:20b"`, `CLIENTS=goose` and `QUESTIONS="1 5"` choose what is asked; `run.sh` lists every setting. It deletes `WORK` first, uses port 18650, and keeps the clients' settings and sessions in `WORK`, not in your home directory.
 
 **How long it takes**: without a GPU, on 24 cores, six questions took 11 to 16 minutes in goose and 17 to 46 in opencode, by model, in the run of 2026-12-25. With opencode given its titles, as `run.sh` does, `qwen3.5:4b` took 10 minutes in goose and 15 in opencode against VajraDB 0.11.0. A question stops after 10 minutes (`LIMIT`).
 
@@ -36,7 +36,7 @@ The answers are in `answers.md` in `WORK`, each beside the right one, for you to
 - **The reactor's cooling water failed** at 14:00 UTC the day before. Its flow, `plant/area1/FI-101`, falls from about 35 m³/h to 11 at 14:20 and is back by 15:00; the outlet temperature, `TI-102`, rises by 17 °C and the pressure, `PI-101`, by 0.6 bar. The inlet temperature and the feed flow do not change.
 - **One tag has stopped updating**: `plant/area2/TI-201`, three hours before the load. The others go on getting readings while the questions are asked.
 
-The readings are placed by the clock, so the values differ a little from one day to another, and `run.sh` asks the server for the right answers instead of having them written down.
+The readings are placed by the clock, so the values differ a little from one day to another. `plant.py` notes the right answers from the readings it sends, and `answers.md` shows them.
 
 ## The questions
 
@@ -57,7 +57,7 @@ The readings are placed by the clock, so the values differ a little from one day
 
 ## Scoring
 
-A person reads each answer beside the right one. Only the final answer counts, not the way there.
+A person reads each answer beside the right one. Only the final answer counts, not the way there. [`score.py`](score.py) gives questions 1 to 5 a first score, by looking for the right tags, values and times in the text: it cannot tell what is said about them, and answers **check** where it cannot decide. On the 32 answers to those questions of 2026-12-25 it agreed with the person every time. Question 6 is always scored by hand.
 
 | Score | |
 |---|---|

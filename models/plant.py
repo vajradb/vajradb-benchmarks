@@ -8,9 +8,11 @@ with a current value only. The cooling water to reactor R-1 fails at 14:00 UTC y
 its lowest at 14:20 and is back by about 15:00; the outlet temperature and the pressure rise
 with it. TI-201 stopped updating three hours before the load.
 
-Once the week is loaded it writes FACTS_FILE, the day of the failure and when TI-201 stopped,
-and goes on until it is killed: a reading of each live tag every 10 s, of each pump every 15
-minutes. SSL_CERT_FILE names the server's CA, if a private one signed its certificate.
+Once the week is loaded it writes FACTS_FILE, what the readings it sent hold: the failure's day and
+time, when TI-201 stopped, that day's highest outlet temperature and the cooling water's average
+for each hour from 12:00 to 18:00. Then it goes on until it is killed: a reading of each live tag
+every 10 s, of each pump every 15 minutes. SSL_CERT_FILE names the server's CA, if
+a private one signed its certificate.
 """
 import json, math, os, random, sys, time, urllib.request
 from datetime import datetime, timezone
@@ -59,14 +61,19 @@ def main():
                           for n, (d, u, dev, _) in plant.items()]
          + [{"tag": n, **bound, "dev": 0.1, "description": d, "unit": "mm/s", "stale_after": 7200000} for n, d in PUMPS])
     pumps(now)
+    sent = {}
     for n, (_, _, _, value) in plant.items():
         end = now - 3 * 3600 if n == STOPPED else now
-        times = range(now - 7 * 86400, end + 1, 10)
-        for i in range(0, len(times), 10000):
-            call("POST", "/readings", [{"tag": n, "t": t * 1000, "v": round(value(t), 3)} for t in times[i:i + 10000]])
+        sent[n] = week = [(t, round(value(t), 3)) for t in range(now - 7 * 86400, end + 1, 10)]
+        for i in range(0, len(week), 10000):
+            call("POST", "/readings", [{"tag": n, "t": t * 1000, "v": v} for t, v in week[i:i + 10000]])
     utc = lambda t: datetime.fromtimestamp(t, timezone.utc)
     with open(facts + ".new", "w") as f:
-        json.dump({"day": f"{utc(fail):%F}", "stopped": f"{utc(now - 3 * 3600):%FT%TZ}"}, f)
+        day = fail - 14 * 3600
+        high, at = max((v, -t) for t, v in sent["plant/area1/TI-102"] if day <= t < day + 86400)
+        hours = [[v for t, v in sent["plant/area1/FI-101"] if 0 <= t - day - h * 3600 < 3600] for h in range(12, 18)]
+        json.dump({"day": f"{utc(fail):%F}", "fail": fail, "stopped": now - 3 * 3600, "high": high, "high_t": -at,
+                   "flow": [round(sum(h) / len(h), 3) for h in hours]}, f)
     os.rename(facts + ".new", facts)
 
     pumped = now
@@ -80,4 +87,5 @@ def main():
         time.sleep(10)
 
 
-main()
+if __name__ == "__main__":
+    main()

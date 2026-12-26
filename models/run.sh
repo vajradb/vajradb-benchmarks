@@ -2,7 +2,8 @@
 # Asks local models six questions about a made-up plant in a released VajraDB, through goose and
 # opencode, as README.md describes: a new data directory served over HTTPS with a certificate
 # made here, the plant loaded with an admin token (plant.py), and each question asked with a
-# read token (ask.py). The answers, beside the right ones, go to WORK/answers.md.
+# read token (ask.py). The answers, beside the right ones and a first score (score.py), go to
+# WORK/answers.md, without the tags' settings that models repeat (redact.py).
 #
 #   VAJRADB_BIN=/path/to/release models/run.sh
 #
@@ -39,7 +40,7 @@ done
 export GOOSE OPENCODE
 export OLLAMA_URL=${OLLAMA_URL:-http://127.0.0.1:11434} VAJRADB_URL=https://localhost:18650
 export DAY=${DAY:-date} TITLE=${TITLE:-1} LIMIT=${LIMIT:-600}
-export OLLAMA_HOST=$OLLAMA_URL
+export OLLAMA_HOST=$OLLAMA_URL PYTHONDONTWRITEBYTECODE=1
 for m in $models; do "$ollama" show "$m" > /dev/null || { echo "pull it first: ollama pull $m" >&2; exit 1; }; done
 
 rm -rf "$work" && mkdir -p "$work" && cd "$work" && work=$PWD

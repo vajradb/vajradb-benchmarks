@@ -6,43 +6,50 @@
 
 run.sh calls it, with everything it needs in the environment. Each question is a new session,
 stopped after LIMIT seconds. For each it appends to answers.md the time it took, every tool the
-model called and its last text, beside the server's own answer to the same question. Scoring is
-done by a person, by README.md's rules.
+model called and its last text, beside the right answer and a first score (score.py). redact.py
+leaves tags' settings out.
 """
 import json, os, re, subprocess, sys, time, urllib.parse, urllib.request
 from datetime import datetime, timezone
 
+import plant
+from redact import MARK, denied, redact
+from score import score
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 
-def utc(ms):
-    return f"{datetime.fromtimestamp(ms / 1000, timezone.utc):%FT%TZ}"
+def utc(t):
+    return f"{datetime.fromtimestamp(t, timezone.utc):%FT%TZ}"
 
 
-def right(q, facts):
-    """The right answer to question q, asked of the server over HTTP as it is now."""
-    def get(path, **args):
-        r = urllib.request.Request(os.environ["VAJRADB_URL"] + path + "?" + urllib.parse.urlencode(args),
-                                   headers={"Authorization": "Bearer " + os.environ["VAJRADB_TOKEN"]})
-        return json.load(urllib.request.urlopen(r, timeout=60))
+def get(path, **args):
+    r = urllib.request.Request(os.environ["VAJRADB_URL"] + path + "?" + urllib.parse.urlencode(args),
+                               headers={"Authorization": "Bearer " + os.environ["VAJRADB_TOKEN"]})
+    return json.load(urllib.request.urlopen(r, timeout=60))
 
-    def ms(clock):
-        return int(datetime.fromisoformat(f"{facts['day']}T{clock}+00:00").timestamp() * 1000)
 
-    if q == 1:
-        return "plant/area1/TI-101 and plant/area1/TI-102"
-    if q == 2:
-        p = get("/snapshot", tag="plant/area1/TI-102")
-        return f"{p['v']} degC at {utc(p['t'])} (plant/area1/TI-102)"
-    if q == 3:
-        r = get("/stats", tag="plant/area1/TI-102", start=ms("00:00:00"), end=ms("23:59:59"))[0]
-        return f"{r['max']} degC at {utc(r['max_t'])}"
-    if q == 4:
-        rows = get("/stats", tag="plant/area1/FI-101", start=ms("12:00:00"), end=ms("18:00:00"), interval=3600000)
-        return ", ".join(f"{r['time_average']:.2f}" for r in rows[:6]) + " m3/h"
-    if q == 5:
-        return f"plant/area2/TI-201 only, since {facts['stopped']}"
-    return "the cooling water flow, plant/area1/FI-101, dropped"
+def outlet(facts, t):
+    """The outlet temperature plant.py sends at time t, without its noise."""
+    value = plant.tags(facts["fail"])["plant/area1/TI-102"][3]
+    return sum(value(t) for _ in range(400)) / 400
+
+
+def right(q, facts, now):
+    """The right answer to question q, from what plant.py sent."""
+    return {
+        1: "plant/area1/TI-101 and plant/area1/TI-102",
+        2: f"{now[0]:.1f} to {now[1]:.1f} degC while it was asked (plant/area1/TI-102)",
+        3: f"{facts['high']:.2f} degC at {utc(facts['high_t'])}",
+        4: ", ".join(f"{v:.2f}" for v in facts["flow"]) + " m3/h",
+        5: f"plant/area2/TI-201 only, since {utc(facts['stopped'])}",
+    }.get(q, "the cooling water flow, plant/area1/FI-101, dropped")
+
+
+def stored_flow(facts):
+    """The cooling water's hourly averages over the readings stored, which `stats` answers too."""
+    noon = (facts["fail"] - 2 * 3600) * 1000
+    return [r["event_average"] for r in get("/stats", tag="plant/area1/FI-101", start=noon, end=noon + 6 * 3600000, interval=3600000)[:6]]
 
 
 def parse(client, out):
@@ -70,15 +77,16 @@ def parse(client, out):
     return calls, text
 
 
-def render(client, model, q, seconds, timeout, calls, text, answer=None):
+def render(client, model, q, seconds, timeout, calls, text, answer, first):
     """One answer as Markdown."""
     s = f"## {model}, {client}, question {q}: {seconds} s{', stopped at the limit' if timeout else ''}\n\n"
-    if answer:
-        s += f"Right answer: {answer}\n\n"
+    s += f"Right answer: {answer}\n\nFirst score: {first}\n\n"
     if calls:
-        s += "```text\n" + "".join(f"{re.sub('^vajradb_+', '', n or '?')} {json.dumps(a, ensure_ascii=False)}\n" for n, a in calls) + "```\n\n"
+        lines = [f"{re.sub('^vajradb_+', '', n or '?')} {json.dumps(a, ensure_ascii=False)}" for n, a in calls]
+        hits = denied(lines)
+        s += "```text\n" + "".join((MARK if i in hits else l) + "\n" for i, l in enumerate(lines)) + "```\n\n"
     # Quoted, so that a model's own headings and tables stay inside its answer.
-    return s + "\n".join(("> " + l).rstrip() for l in (text.strip() or "(no answer)").splitlines()) + "\n\n"
+    return s + "\n".join(("> " + l).rstrip() for l in (redact(text.strip()) or "(no answer)").splitlines()) + "\n\n"
 
 
 def opencode_ready(name):
@@ -107,7 +115,7 @@ def main():
     if os.environ["DAY"] == "yesterday":
         day = "yesterday"
     for q in [int(a) for a in sys.argv[4:]] or range(1, len(questions) + 1):
-        if day == "yesterday" and utc((time.time() - 86400) * 1000)[:10] != facts["day"]:
+        if day == "yesterday" and utc(time.time() - 86400)[:10] != facts["day"]:
             sys.exit(f"the failure was on {facts['day']}, which is no longer yesterday (UTC): start again")
         ask = questions[q - 1].replace("{day}", day)
         if client == "goose":
@@ -116,7 +124,7 @@ def main():
             opencode_ready(name)
             cmd = [os.environ["OPENCODE"], "run", "--auto", "-m", f"ollama/{name}:latest", "--format", "json"]
             cmd += [ask] if os.environ["TITLE"] == "0" else ["--title", f"Question {q}", ask]
-        answer, start, timeout, failed = right(q, facts), time.time(), False, False
+        start, timeout, failed = time.time(), False, False
         try:
             p = subprocess.run(cmd, capture_output=True, text=True, timeout=limit, stdin=subprocess.DEVNULL)
             out, err, failed = p.stdout, p.stderr, p.returncode != 0
@@ -130,9 +138,12 @@ def main():
         # No answer is a model's result; a client that failed, or ended at once, is not.
         if not text and not calls and not timeout and (failed or seconds < 2):
             sys.exit(f"{client} did not run question {q}: {(err or out)[-600:]}")
+        temps = [outlet(facts, t) for t in range(int(start), int(time.time()) + 60, 60)]
+        now = min(temps), max(temps)
+        first = score(q, text, facts, now, stored_flow(facts) if q == 4 else None)
         with open("answers.md", "a") as f:
-            f.write(render(client, model, q, seconds, timeout, calls, text, answer))
-        print(f"{model} {client} question {q}: {seconds} s, {len(calls)} tool calls{', stopped at the limit' if timeout else ''}", flush=True)
+            f.write(render(client, model, q, seconds, timeout, calls, text, right(q, facts, now), first))
+        print(f"{model} {client} question {q}: {seconds} s, {len(calls)} tool calls{', stopped at the limit' if timeout else ''}, first score {first}", flush=True)
 
 
 if __name__ == "__main__":
